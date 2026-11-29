@@ -1,0 +1,9 @@
+CONTROL (unmutated, 7 named tests, same run): PASSED: all named tests pass unmutated
+M12 FULL also scores a held-out block: CAUGHT
+M15 the identity does not compare K: CAUGHT
+M36 the eigenvalues are not floored: SURVIVED
+M47 the penalty remedy allows two fifths: CAUGHT
+M48 the penalty remedy needs both criteria: CAUGHT
+M52 trend and weekly absent at 0.5: CAUGHT
+M53 shape absent at 0.5: CAUGHT
+6/7 caught

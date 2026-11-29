@@ -393,15 +393,15 @@ def test_the_decorrelating_arm_gives_an_identity_within_run_covariance_and_keeps
     assert np.isfinite(np.delete(P.whiten_within_runs(np.delete(flat, 7, axis=0), np.delete(reg, 7)), 0, axis=0)).all()
 
 
-def test_the_decorrelating_arm_floors_the_eigenvalues_of_a_rank_deficient_covariance():
-    """A feature that is an exact copy of another makes the within-run covariance singular (an eigenvalue at rounding level, possibly negative): the floor keeps the output finite and
-    the degenerate axis near zero (the whitened trace is the rank, 2, not 3)."""
+def test_the_decorrelating_arm_floors_the_eigenvalues_of_a_nearly_singular_covariance():
+    """A feature that is a copy of another up to noise 1e-8 leaves one within-run eigenvalue far below the floor (1e-10 of the largest): the floor keeps that axis near zero (the
+    whitened trace is the rank, 2), while an unfloored eigenvalue would scale the noise axis back up to unit variance (trace 3, or nan for a negative eigenvalue)."""
     X, reg = _planted_data()
-    X[:, 2] = X[:, 0]
+    X[:, 2] = X[:, 0] + 1e-8 * np.random.default_rng(3).normal(size=len(X))
     W = P.whiten_within_runs(X, reg)
     assert np.isfinite(W).all()
     C, _ = P.pooled_within_cov(W, reg)
-    assert abs(np.trace(C) - 2.0) < 1e-6
+    assert abs(np.trace(C) - 2.0) < 1e-3
 
 
 def test_the_independent_subset_keeps_a_feature_only_when_every_kept_correlation_is_small():
