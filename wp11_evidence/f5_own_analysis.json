@@ -1,0 +1,800 @@
+{
+ "readings": {
+  "(a) a within-regime drift or weekly cycle": {
+   "arms": {
+    "E": "REFUTED",
+    "W": "REFUTED"
+   },
+   "reading": "REFUTED at the declared strength"
+  },
+  "(b) non-Gaussian emissions (heavy tails, skew)": {
+   "arms": {
+    "H": "REFUTED",
+    "S": "SUPPORTED"
+   },
+   "reading": "SUPPORTED"
+  },
+  "(c) the duration structure": {
+   "arms": {
+    "L": "REFUTED",
+    "X": "REFUTED"
+   },
+   "reading": "REFUTED at the declared strength"
+  },
+  "(d) the BIC penalty itself": {
+   "arms": {
+    "120:A": "UNTESTED",
+    "120:E": "UNTESTED",
+    "120:G": "SUPPORTED",
+    "120:H": "UNTESTED",
+    "120:L": "UNTESTED",
+    "120:S": "SUPPORTED",
+    "120:W": "UNTESTED",
+    "120:X": "UNTESTED",
+    "240:A": "UNTESTED"
+   },
+   "reading": "SUPPORTED"
+  }
+ },
+ "cells": {
+  "(3, 120, 'A')": {
+   "n": 18,
+   "sel_old": {
+    "3": 11,
+    "2": 7
+   },
+   "sel_new": {
+    "3": 11,
+    "2": 7
+   },
+   "P": 0,
+   "moves": 0,
+   "cap_reason": 0,
+   "over_old": 0,
+   "over_new": 0,
+   "under_new": 7,
+   "agree_heldout": 4,
+   "n_heldout": 18,
+   "P_users": [],
+   "by_crit": {
+    "bic": {
+     "over": 0,
+     "under": 7,
+     "equal": 11,
+     "P_over": 0
+    },
+    "bic_cells": {
+     "over": 0,
+     "under": 9,
+     "equal": 9,
+     "P_over": 0
+    },
+    "bic_legacy": {
+     "over": 0,
+     "under": 7,
+     "equal": 11,
+     "P_over": 0
+    },
+    "aic": {
+     "over": 13,
+     "under": 0,
+     "equal": 5,
+     "P_over": 0
+    },
+    "heldout": {
+     "over": 8,
+     "under": 5,
+     "equal": 5,
+     "P_over": 0
+    }
+   },
+   "mult_over": [],
+   "mult_exact": []
+  },
+  "(3, 120, 'E')": {
+   "n": 18,
+   "sel_old": {
+    "2": 7,
+    "3": 11
+   },
+   "sel_new": {
+    "2": 7,
+    "3": 11
+   },
+   "P": 0,
+   "moves": 0,
+   "cap_reason": 0,
+   "over_old": 0,
+   "over_new": 0,
+   "under_new": 7,
+   "agree_heldout": 10,
+   "n_heldout": 18,
+   "P_users": [],
+   "by_crit": {
+    "bic": {
+     "over": 0,
+     "under": 7,
+     "equal": 11,
+     "P_over": 0
+    },
+    "bic_cells": {
+     "over": 0,
+     "under": 9,
+     "equal": 9,
+     "P_over": 0
+    },
+    "bic_legacy": {
+     "over": 0,
+     "under": 7,
+     "equal": 11,
+     "P_over": 0
+    },
+    "aic": {
+     "over": 16,
+     "under": 0,
+     "equal": 2,
+     "P_over": 0
+    },
+    "heldout": {
+     "over": 1,
+     "under": 7,
+     "equal": 10,
+     "P_over": 0
+    }
+   },
+   "mult_over": [],
+   "mult_exact": []
+  },
+  "(3, 120, 'G')": {
+   "n": 18,
+   "sel_old": {
+    "2": 2,
+    "4": 8,
+    "3": 8
+   },
+   "sel_new": {
+    "2": 2,
+    "4": 8,
+    "3": 8
+   },
+   "P": 8,
+   "moves": 0,
+   "cap_reason": 0,
+   "over_old": 8,
+   "over_new": 8,
+   "under_new": 2,
+   "agree_heldout": 6,
+   "n_heldout": 18,
+   "P_users": [
+    12002,
+    12004,
+    12006,
+    12011,
+    12012,
+    12013,
+    12014,
+    12018
+   ],
+   "by_crit": {
+    "bic": {
+     "over": 8,
+     "under": 2,
+     "equal": 8,
+     "P_over": 8
+    },
+    "bic_cells": {
+     "over": 1,
+     "under": 4,
+     "equal": 13,
+     "P_over": 1
+    },
+    "bic_legacy": {
+     "over": 6,
+     "under": 2,
+     "equal": 10,
+     "P_over": 6
+    },
+    "aic": {
+     "over": 18,
+     "under": 0,
+     "equal": 0,
+     "P_over": 8
+    },
+    "heldout": {
+     "over": 2,
+     "under": 10,
+     "equal": 6,
+     "P_over": 1
+    }
+   },
+   "mult_over": [
+    1.5,
+    1.5,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.5,
+    1.25
+   ],
+   "mult_exact": [
+    null,
+    null,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.5,
+    1.25
+   ]
+  },
+  "(3, 120, 'H')": {
+   "n": 18,
+   "sel_old": {
+    "3": 14,
+    "2": 3,
+    "4": 1
+   },
+   "sel_new": {
+    "3": 14,
+    "2": 3,
+    "4": 1
+   },
+   "P": 1,
+   "moves": 0,
+   "cap_reason": 0,
+   "over_old": 1,
+   "over_new": 1,
+   "under_new": 3,
+   "agree_heldout": 5,
+   "n_heldout": 18,
+   "P_users": [
+    12018
+   ],
+   "by_crit": {
+    "bic": {
+     "over": 1,
+     "under": 3,
+     "equal": 14,
+     "P_over": 1
+    },
+    "bic_cells": {
+     "over": 0,
+     "under": 8,
+     "equal": 10,
+     "P_over": 0
+    },
+    "bic_legacy": {
+     "over": 1,
+     "under": 4,
+     "equal": 13,
+     "P_over": 1
+    },
+    "aic": {
+     "over": 18,
+     "under": 0,
+     "equal": 0,
+     "P_over": 1
+    },
+    "heldout": {
+     "over": 7,
+     "under": 5,
+     "equal": 6,
+     "P_over": 1
+    }
+   },
+   "mult_over": [
+    1.5
+   ],
+   "mult_exact": [
+    1.5
+   ]
+  },
+  "(3, 120, 'L')": {
+   "n": 18,
+   "sel_old": {
+    "2": 7,
+    "3": 11
+   },
+   "sel_new": {
+    "2": 7,
+    "3": 11
+   },
+   "P": 0,
+   "moves": 0,
+   "cap_reason": 0,
+   "over_old": 0,
+   "over_new": 0,
+   "under_new": 7,
+   "agree_heldout": 3,
+   "n_heldout": 18,
+   "P_users": [],
+   "by_crit": {
+    "bic": {
+     "over": 0,
+     "under": 7,
+     "equal": 11,
+     "P_over": 0
+    },
+    "bic_cells": {
+     "over": 0,
+     "under": 12,
+     "equal": 6,
+     "P_over": 0
+    },
+    "bic_legacy": {
+     "over": 0,
+     "under": 8,
+     "equal": 10,
+     "P_over": 0
+    },
+    "aic": {
+     "over": 16,
+     "under": 0,
+     "equal": 2,
+     "P_over": 0
+    },
+    "heldout": {
+     "over": 9,
+     "under": 5,
+     "equal": 4,
+     "P_over": 0
+    }
+   },
+   "mult_over": [],
+   "mult_exact": []
+  },
+  "(3, 120, 'S')": {
+   "n": 18,
+   "sel_old": {
+    "3": 11,
+    "2": 2,
+    "4": 5
+   },
+   "sel_new": {
+    "3": 11,
+    "2": 2,
+    "4": 5
+   },
+   "P": 5,
+   "moves": 0,
+   "cap_reason": 0,
+   "over_old": 5,
+   "over_new": 5,
+   "under_new": 2,
+   "agree_heldout": 6,
+   "n_heldout": 18,
+   "P_users": [
+    12010,
+    12012,
+    12014,
+    12016,
+    12018
+   ],
+   "by_crit": {
+    "bic": {
+     "over": 5,
+     "under": 2,
+     "equal": 11,
+     "P_over": 5
+    },
+    "bic_cells": {
+     "over": 1,
+     "under": 7,
+     "equal": 10,
+     "P_over": 1
+    },
+    "bic_legacy": {
+     "over": 3,
+     "under": 2,
+     "equal": 13,
+     "P_over": 3
+    },
+    "aic": {
+     "over": 18,
+     "under": 0,
+     "equal": 0,
+     "P_over": 5
+    },
+    "heldout": {
+     "over": 10,
+     "under": 3,
+     "equal": 5,
+     "P_over": 4
+    }
+   },
+   "mult_over": [
+    1.25,
+    1.25,
+    1.25,
+    2.0,
+    1.25
+   ],
+   "mult_exact": [
+    1.25,
+    null,
+    1.25,
+    2.0,
+    1.25
+   ]
+  },
+  "(3, 120, 'W')": {
+   "n": 18,
+   "sel_old": {
+    "3": 10,
+    "2": 8
+   },
+   "sel_new": {
+    "3": 10,
+    "2": 8
+   },
+   "P": 0,
+   "moves": 0,
+   "cap_reason": 0,
+   "over_old": 0,
+   "over_new": 0,
+   "under_new": 8,
+   "agree_heldout": 10,
+   "n_heldout": 18,
+   "P_users": [],
+   "by_crit": {
+    "bic": {
+     "over": 0,
+     "under": 8,
+     "equal": 10,
+     "P_over": 0
+    },
+    "bic_cells": {
+     "over": 0,
+     "under": 10,
+     "equal": 8,
+     "P_over": 0
+    },
+    "bic_legacy": {
+     "over": 0,
+     "under": 8,
+     "equal": 10,
+     "P_over": 0
+    },
+    "aic": {
+     "over": 18,
+     "under": 0,
+     "equal": 0,
+     "P_over": 0
+    },
+    "heldout": {
+     "over": 4,
+     "under": 8,
+     "equal": 6,
+     "P_over": 0
+    }
+   },
+   "mult_over": [],
+   "mult_exact": []
+  },
+  "(3, 120, 'X')": {
+   "n": 18,
+   "sel_old": {
+    "2": 6,
+    "3": 12
+   },
+   "sel_new": {
+    "2": 6,
+    "3": 12
+   },
+   "P": 0,
+   "moves": 0,
+   "cap_reason": 0,
+   "over_old": 0,
+   "over_new": 0,
+   "under_new": 6,
+   "agree_heldout": 11,
+   "n_heldout": 18,
+   "P_users": [],
+   "by_crit": {
+    "bic": {
+     "over": 0,
+     "under": 6,
+     "equal": 12,
+     "P_over": 0
+    },
+    "bic_cells": {
+     "over": 0,
+     "under": 10,
+     "equal": 8,
+     "P_over": 0
+    },
+    "bic_legacy": {
+     "over": 0,
+     "under": 7,
+     "equal": 11,
+     "P_over": 0
+    },
+    "aic": {
+     "over": 15,
+     "under": 0,
+     "equal": 3,
+     "P_over": 0
+    },
+    "heldout": {
+     "over": 5,
+     "under": 7,
+     "equal": 6,
+     "P_over": 0
+    }
+   },
+   "mult_over": [],
+   "mult_exact": []
+  },
+  "(3, 240, 'A')": {
+   "n": 18,
+   "sel_old": {
+    "4": 2,
+    "3": 14,
+    "2": 2
+   },
+   "sel_new": {
+    "4": 2,
+    "3": 14,
+    "2": 2
+   },
+   "P": 2,
+   "moves": 0,
+   "cap_reason": 0,
+   "over_old": 2,
+   "over_new": 2,
+   "under_new": 2,
+   "agree_heldout": 7,
+   "n_heldout": 18,
+   "P_users": [
+    12001,
+    12018
+   ],
+   "by_crit": {
+    "bic": {
+     "over": 2,
+     "under": 2,
+     "equal": 14,
+     "P_over": 2
+    },
+    "bic_cells": {
+     "over": 0,
+     "under": 5,
+     "equal": 13,
+     "P_over": 0
+    },
+    "bic_legacy": {
+     "over": 2,
+     "under": 2,
+     "equal": 14,
+     "P_over": 2
+    },
+    "aic": {
+     "over": 17,
+     "under": 0,
+     "equal": 1,
+     "P_over": 2
+    },
+    "heldout": {
+     "over": 9,
+     "under": 1,
+     "equal": 8,
+     "P_over": 1
+    }
+   },
+   "mult_over": [
+    1.25,
+    1.25
+   ],
+   "mult_exact": [
+    null,
+    1.25
+   ]
+  },
+  "(4, 120, 'A')": {
+   "n": 18,
+   "sel_old": {
+    "2": 4,
+    "3": 8,
+    "4": 6
+   },
+   "sel_new": {
+    "2": 4,
+    "3": 8,
+    "4": 6
+   },
+   "P": 6,
+   "moves": 0,
+   "cap_reason": 0,
+   "over_old": 0,
+   "over_new": 0,
+   "under_new": 12,
+   "agree_heldout": 6,
+   "n_heldout": 18,
+   "P_users": [
+    12011,
+    12013,
+    12015,
+    12016,
+    12017,
+    12018
+   ],
+   "by_crit": {
+    "bic": {
+     "over": 0,
+     "under": 12,
+     "equal": 6,
+     "P_over": 0
+    },
+    "bic_cells": {
+     "over": 0,
+     "under": 16,
+     "equal": 2,
+     "P_over": 0
+    },
+    "bic_legacy": {
+     "over": 0,
+     "under": 13,
+     "equal": 5,
+     "P_over": 0
+    },
+    "aic": {
+     "over": 7,
+     "under": 4,
+     "equal": 7,
+     "P_over": 3
+    },
+    "heldout": {
+     "over": 5,
+     "under": 10,
+     "equal": 3,
+     "P_over": 2
+    }
+   },
+   "mult_over": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mult_exact": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "(5, 120, 'A')": {
+   "n": 18,
+   "sel_old": {
+    "3": 7,
+    "2": 5,
+    "4": 6
+   },
+   "sel_new": {
+    "3": 7,
+    "2": 5,
+    "4": 6
+   },
+   "P": 6,
+   "moves": 0,
+   "cap_reason": 0,
+   "over_old": 0,
+   "over_new": 0,
+   "under_new": 18,
+   "agree_heldout": 5,
+   "n_heldout": 18,
+   "P_users": [
+    12007,
+    12015,
+    12014,
+    12016,
+    12017,
+    12018
+   ],
+   "by_crit": {
+    "bic": {
+     "over": 0,
+     "under": 18,
+     "equal": 0,
+     "P_over": 0
+    },
+    "bic_cells": {
+     "over": 0,
+     "under": 18,
+     "equal": 0,
+     "P_over": 0
+    },
+    "bic_legacy": {
+     "over": 0,
+     "under": 18,
+     "equal": 0,
+     "P_over": 0
+    },
+    "aic": {
+     "over": 5,
+     "under": 6,
+     "equal": 7,
+     "P_over": 2
+    },
+    "heldout": {
+     "over": 0,
+     "under": 16,
+     "equal": 2,
+     "P_over": 0
+    }
+   },
+   "mult_over": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mult_exact": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ },
+ "causes": [
+  [
+   3,
+   120,
+   "E",
+   "P in arm A 0 users; P in arm E 0",
+   "UNKNOWN (not shown to be a cause)"
+  ],
+  [
+   3,
+   120,
+   "G",
+   "P in arm A 0 users; P in arm G 8",
+   "a cause (sufficiency)"
+  ],
+  [
+   3,
+   120,
+   "H",
+   "P in arm A 0 users; P in arm H 1",
+   "UNKNOWN (not shown to be a cause)"
+  ],
+  [
+   3,
+   120,
+   "L",
+   "P in arm A 0 users; P in arm L 0",
+   "UNKNOWN (not shown to be a cause)"
+  ],
+  [
+   3,
+   120,
+   "S",
+   "P in arm A 0 users; P in arm S 5",
+   "a cause (sufficiency)"
+  ],
+  [
+   3,
+   120,
+   "W",
+   "P in arm A 0 users; P in arm W 0",
+   "UNKNOWN (not shown to be a cause)"
+  ],
+  [
+   3,
+   120,
+   "X",
+   "P in arm A 0 users; P in arm X 0",
+   "UNKNOWN (not shown to be a cause)"
+  ]
+ ]
+}

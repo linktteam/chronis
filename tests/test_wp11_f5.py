@@ -396,3 +396,102 @@ def test_fit_job_fits_k_two_to_six_with_the_arms_dmax_and_a_single_gaussian_only
     assert rec["single_gaussian"] is None                                           # the full-covariance comparator needs complete rows
     bad = F.fit_job(dict(user=12013, stratum="easy", planted_k=3, t_train=60, arm="Z"))
     assert bad["ok"] is False and "KeyError" in bad["error"]
+
+
+# ------------------------------------------------------------------------------------------------- criteria Part 1b / 1c: the readings of the explanations
+def _user(lls, planted=3, user=1, arm="A", n_cells=600, t_train=120):
+    pk = {}
+    for k, ll in zip(F.K_RANGE, lls):
+        pk[str(k)] = dict(k=k, ok=True, ll=ll, n_params=33 + 20 * (k - 2) + (k - 2) ** 2, n_obs=100, n_cells=n_cells, collapsed=False, heldout=-9.0, heldout_finite=True,
+                         min_eff=5.0, min_sep=1.0, n_var_floor=0, n_converged=10, n_test_days=30)
+        pk[str(k)]["bic"] = F.crit_value(pk[str(k)], "bic")
+    return _rec(user, pk, planted=planted, arm=arm, t_train=t_train)
+
+
+P_FIX = (-1000.0, -900.0, -846.0, -840.0, -836.0)         # P; the heavier ln(cells) penalty selects 3
+P_STUCK = (-1000.0, -900.0, -820.0, -815.0, -810.0)       # P; every alternative still selects 4; K = 3 is reached with multiplier 2
+P_HUGE = (-1000.0, -930.0, -700.0, -690.0, -680.0)        # P; no scanned multiplier gives exactly K = 3
+CLEAN = (-1000.0, -870.0, -866.0, -864.0, -863.0)         # selects 3 everywhere
+UNDER_CELLS = (-1000.0, -950.0, -945.0, -943.0, -942.0)   # BIC selects 3, bic_cells and bic_legacy select 2
+
+
+def test_the_fixture_users_behave_as_the_readings_assume():
+    assert F.pattern_p(_user(P_FIX)["per_k"]) and F.pattern_p(_user(P_STUCK)["per_k"]) and F.pattern_p(_user(P_HUGE)["per_k"]) and not F.pattern_p(_user(CLEAN)["per_k"])
+    assert F.select_offline(_user(P_FIX)["per_k"], F.K_RANGE, "bic_cells") == 3 and F.select_offline(_user(P_STUCK)["per_k"], F.K_RANGE, "bic_cells") == 4
+    assert F.select_offline(_user(UNDER_CELLS)["per_k"], F.K_RANGE) == 3 and F.select_offline(_user(UNDER_CELLS)["per_k"], F.K_RANGE, "bic_cells") == 2
+    assert F.multiplier_needed(_user(P_STUCK)["per_k"], 3, exact=True) == 2.0 and F.multiplier_needed(_user(P_HUGE)["per_k"], 3, exact=True) is None
+
+
+def test_arm_reading_follows_the_declared_thresholds():
+    clean = [_user(CLEAN, user=u) for u in range(18)]
+    def cell(n_p, n_over_extra=0):
+        return [_user(P_FIX if u < n_p else CLEAN, user=u, arm="W") for u in range(18)]
+    assert F.arm_reading(cell(3), clean) == "SUPPORTED"
+    assert F.arm_reading(cell(2), clean) == "REFUTED"
+    base2 = [_user(P_FIX if u < 2 else CLEAN, user=u) for u in range(18)]
+    assert F.arm_reading(cell(3), base2) == "SUPPORTED"                               # arm A with 2 P users still counts as "at most 2"
+    base3 = [_user(P_FIX if u < 3 else CLEAN, user=u) for u in range(18)]
+    assert F.arm_reading(cell(5), base3) == "INCONCLUSIVE"                             # arm A already has 3: the arm does not stand out
+    assert F.arm_reading(cell(2), clean) == "REFUTED" and F.arm_reading(cell(0), clean) == "REFUTED"
+    # at most 2 P users but more than 2 users above the planted K: not REFUTED (over-selection to K = 5 or 6 is not a P user)
+    over5 = (-1000.0, -900.0, -899.0, -700.0, -690.0)                                  # selects 5: BIC(3) < BIC(4), so not P, but over-selects
+    arm = [_user(over5, user=u, arm="W") for u in range(3)] + [_user(CLEAN, user=u, arm="W") for u in range(3, 18)]
+    assert F.select_offline(arm[0]["per_k"], F.K_RANGE) > 3 and not F.pattern_p(arm[0]["per_k"])
+    assert F.arm_reading(arm, clean) == "INCONCLUSIVE"                                  # 3 over-selecting users against 0 in arm A (> 0 + 2)
+    assert F.arm_reading(arm[:2] + [_user(CLEAN, user=u, arm="W") for u in range(2, 18)], clean) == "REFUTED"      # 2 over-selecting users: within the 2 allowed
+
+
+def test_explanation_reading_aggregates_its_arms():
+    assert F.explanation_reading({}) == "NOT RUN"
+    assert F.explanation_reading({"E": "SUPPORTED", "W": "REFUTED"}) == "SUPPORTED"
+    assert F.explanation_reading({"E": "REFUTED", "W": "REFUTED"}) == "REFUTED at the declared strength"
+    assert F.explanation_reading({"E": "REFUTED", "W": "INCONCLUSIVE"}) == "INCONCLUSIVE"
+    assert F.explanation_reading({"E": "REFUTED"}) == "REFUTED at the declared strength"                 # one arm run, refuted
+    assert F.explanation_reading({"H": "INCONCLUSIVE"}) == "INCONCLUSIVE"
+
+
+def test_penalty_cell_reading_branches():
+    def cell(lls, n=4, arm="W"):
+        return [_user(lls, user=u, arm=arm) for u in range(n)] + [_user(CLEAN, user=u, arm=arm) for u in range(n, 18)]
+    base = [_user(CLEAN, user=u) for u in range(18)]
+    assert F.penalty_cell_reading(cell(P_FIX), base) == "SUPPORTED"
+    assert F.penalty_cell_reading(cell(P_STUCK), base) == "INCONCLUSIVE"
+    assert F.penalty_cell_reading(cell(P_HUGE), base) == "REFUTED"
+    assert F.penalty_cell_reading(cell(P_FIX, n=2), base) == "UNTESTED"                                  # fewer than 3 users that are P
+    # the side condition: the heavier penalty may not add more than 2 under-selected users in arm A
+    base_under = [_user(UNDER_CELLS, user=u) for u in range(3)] + [_user(CLEAN, user=u) for u in range(3, 18)]
+    assert F.penalty_cell_reading(cell(P_FIX), base_under) == "INCONCLUSIVE"                             # 3 extra under-selected users block SUPPORTED; the multiplier needed is 1.25
+    base_under2 = [_user(UNDER_CELLS, user=u) for u in range(2)] + [_user(CLEAN, user=u) for u in range(2, 18)]
+    assert F.penalty_cell_reading(cell(P_FIX), base_under2) == "SUPPORTED"                               # 2 extra are allowed
+    # one third of the P users may still be over-selected, not more: 6 P users, 2 of which the heavier penalty does not fix
+    mixed = [_user(P_FIX, user=u) for u in range(4)] + [_user(P_STUCK, user=u) for u in range(4, 6)] + [_user(CLEAN, user=u) for u in range(6, 18)]
+    assert F.penalty_cell_reading(mixed, base) == "SUPPORTED"
+    mixed3 = [_user(P_FIX, user=u) for u in range(3)] + [_user(P_STUCK, user=u) for u in range(3, 6)] + [_user(CLEAN, user=u) for u in range(6, 18)]
+    assert F.penalty_cell_reading(mixed3, base) == "INCONCLUSIVE"                                         # 3 of 6 still over: more than a third
+    # the median of the multipliers (infinite counts as infinite): 2 of 4 users with no multiplier is a median above 4
+    half = [_user(P_HUGE, user=u) for u in range(2)] + [_user(P_STUCK, user=u) for u in range(2, 4)] + [_user(CLEAN, user=u) for u in range(4, 18)]
+    assert F.penalty_cell_reading(half, base) == "REFUTED"
+    third = [_user(P_HUGE, user=u) for u in range(1)] + [_user(P_STUCK, user=u) for u in range(1, 4)] + [_user(CLEAN, user=u) for u in range(4, 18)]
+    assert F.penalty_cell_reading(third, base) == "INCONCLUSIVE"                                          # median 2.0
+    assert F.penalty_explanation_reading({"120:A": "UNTESTED"}) == "UNTESTED" and F.penalty_explanation_reading({}) == "UNTESTED"
+    assert F.penalty_explanation_reading({"120:A": "UNTESTED", "120:S": "SUPPORTED"}) == "SUPPORTED"
+    assert F.penalty_explanation_reading({"120:S": "REFUTED", "240:A": "UNTESTED"}) == "REFUTED"
+    assert F.penalty_explanation_reading({"120:S": "REFUTED", "120:H": "INCONCLUSIVE"}) == "INCONCLUSIVE"
+    assert F.penalty_explanation_reading({"120:S": "SUPPORTED", "120:H": "INCONCLUSIVE"}) == "SUPPORTED"          # any supported cell is enough
+    assert F.penalty_explanation_reading({"120:S": "REFUTED", "120:G": "REFUTED"}) == "REFUTED"
+
+
+def test_analyze_reports_the_four_explanations():
+    recs = ([_user(CLEAN, user=u) for u in range(18)] + [_user(P_FIX if u < 5 else CLEAN, user=u, arm="S") for u in range(18)] + [_user(CLEAN, user=u, arm="E") for u in range(18)]
+            + [_user(CLEAN, user=u, arm="W") for u in range(18)])
+    text, js = F.analyze(recs)
+    assert "readings of the four explanations" in text
+    r = js["readings"]
+    assert r["(b) non-Gaussian emissions (heavy tails, skew)"]["reading"] == "SUPPORTED" and r["(b) non-Gaussian emissions (heavy tails, skew)"]["arms"] == {"S": "SUPPORTED"}
+    assert r["(a) a within-regime drift or weekly cycle"]["reading"] == "REFUTED at the declared strength" and r["(a) a within-regime drift or weekly cycle"]["arms"] == {"E": "REFUTED", "W": "REFUTED"}
+    assert r["(c) the duration structure"]["reading"] == "NOT RUN"
+    assert r["(d) the BIC penalty itself"]["reading"] == "SUPPORTED" and r["(d) the BIC penalty itself"]["arms"]["120:S"] == "SUPPORTED"
+    # the control cells (planted K != 3) never enter the readings
+    ctl = [_user(P_FIX, planted=4, user=u, t_train=240) for u in range(18)]
+    _, js2 = F.analyze(recs + ctl)
+    assert set(js2["readings"]["(d) the BIC penalty itself"]["arms"]) == {"120:A", "120:S", "120:E", "120:W"}          # the planted-K = 4 control cell (240:A) is not read

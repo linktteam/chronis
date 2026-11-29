@@ -325,6 +325,67 @@ def per_k_table(recs: list) -> list:
     return rows
 
 
+EXPLANATIONS = {"(a) a within-regime drift or weekly cycle": ("E", "W"), "(b) non-Gaussian emissions (heavy tails, skew)": ("H", "S"), "(c) the duration structure": ("L", "X")}
+
+
+def arm_reading(arm_recs: list, base_recs: list) -> str:
+    """Criteria Part 1c, clarification 4: SUPPORTED / REFUTED / INCONCLUSIVE for one factor arm against arm A of the same planted K and length (planted K = 3)."""
+    pa = sum(pattern_p(r["per_k"]) for r in base_recs)
+    pb = sum(pattern_p(r["per_k"]) for r in arm_recs)
+    over_a = sum(1 for r in base_recs if (select_offline(r["per_k"], K_RANGE) or 0) > r["job"]["planted_k"])
+    over_b = sum(1 for r in arm_recs if (select_offline(r["per_k"], K_RANGE) or 0) > r["job"]["planted_k"])
+    if pb >= P_MIN_USERS and pa <= 2:
+        return "SUPPORTED"
+    if pb <= 2 and over_b <= over_a + 2:
+        return "REFUTED"
+    return "INCONCLUSIVE"
+
+
+def explanation_reading(arm_readings: dict) -> str:
+    """Clarification 4: SUPPORTED when any arm run is SUPPORTED; REFUTED (at the declared strength) when every arm run is REFUTED; otherwise INCONCLUSIVE; NOT RUN when no arm was run."""
+    if not arm_readings:
+        return "NOT RUN"
+    vals = list(arm_readings.values())
+    if "SUPPORTED" in vals:
+        return "SUPPORTED"
+    if all(v == "REFUTED" for v in vals):
+        return "REFUTED at the declared strength"
+    return "INCONCLUSIVE"
+
+
+def penalty_cell_reading(cell_recs: list, base_recs: list) -> str:
+    """Clarification 5 for one planted-K = 3 cell: SUPPORTED / REFUTED / INCONCLUSIVE / UNTESTED (fewer than 3 users that are P)."""
+    p_users = [r for r in cell_recs if pattern_p(r["per_k"])]
+    if len(p_users) < P_MIN_USERS:
+        return "UNTESTED"
+    planted = cell_recs[0]["job"]["planted_k"]
+    over = {c: sum(1 for r in p_users if (select_offline(r["per_k"], K_RANGE, c) or 0) > planted) for c in ("bic_cells", "bic_legacy")}
+    under_base = sum(1 for r in base_recs if (select_offline(r["per_k"], K_RANGE) or 99) < planted)
+    for c in ("bic_cells", "bic_legacy"):
+        under_c = sum(1 for r in base_recs if (select_offline(r["per_k"], K_RANGE, c) or 99) < planted)
+        if over[c] <= len(p_users) / 3.0 and under_c <= under_base + 2:
+            return "SUPPORTED"
+    needed = [multiplier_needed(r["per_k"], planted, exact=True) for r in p_users]
+    needed = sorted(math.inf if m is None else m for m in needed)
+    n = len(needed)
+    med = needed[n // 2] if n % 2 else (needed[n // 2 - 1] + needed[n // 2]) / 2.0
+    if med > 4.0:
+        return "REFUTED"
+    return "INCONCLUSIVE"
+
+
+def penalty_explanation_reading(cell_readings: dict) -> str:
+    """Clarification 5: SUPPORTED when any cell is, REFUTED when every cell with a case is, UNTESTED when no cell has a case, otherwise INCONCLUSIVE."""
+    vals = [v for v in cell_readings.values() if v != "UNTESTED"]
+    if not vals:
+        return "UNTESTED"
+    if "SUPPORTED" in vals:
+        return "SUPPORTED"
+    if all(v == "REFUTED" for v in vals):
+        return "REFUTED"
+    return "INCONCLUSIVE"
+
+
 def analyze(recs: list) -> tuple:
     recs = [r for r in recs if r.get("ok")]
     cells: dict = {}
@@ -403,7 +464,26 @@ def analyze(recs: list) -> tuple:
         P("\n=== causes (criteria Part 1; one factor against its reference arm; same users, planted K and length) ===")
         for c in causes:
             P(f"planted K {c[0]}, train days {c[1]}, arm {c[2]} ({ARMS[c[2]]}): {c[3]} -> {c[4]}")
-    return "\n".join(lines) + "\n", dict(cells={str(k): {kk: vv for kk, vv in v.items() if kk != "heldout_loss"} for k, v in summ.items()}, causes=causes)
+    # ---- the four explanations (criteria Part 1, 1c): planted K = 3 cells only
+    readings = {}
+    for name, arms in EXPLANATIONS.items():
+        per_arm = {}
+        for arm in arms:
+            arm_cell, base = cells.get((3, 120, arm)), cells.get((3, 120, "A"))
+            if arm_cell and base:
+                per_arm[arm] = arm_reading(arm_cell, base)
+        readings[name] = dict(arms=per_arm, reading=explanation_reading(per_arm))
+    pen = {}
+    for (planted, t_train, arm), rs in sorted(cells.items()):
+        if planted == 3:
+            base = cells.get((3, t_train, "A"))
+            if base:
+                pen[f"{t_train}:{arm}"] = penalty_cell_reading(rs, base)
+    readings["(d) the BIC penalty itself"] = dict(arms=pen, reading=penalty_explanation_reading(pen))
+    P("\n=== readings of the four explanations (criteria Part 1, 1b, 1c; planted K = 3 cells; the cells with planted K = 4 and 5 are controls and give no cause statement) ===")
+    for name, v in readings.items():
+        P(f"{name}: {v['reading']}   (per arm/cell: {v['arms']})")
+    return "\n".join(lines) + "\n", dict(readings=readings, cells={str(k): {kk: vv for kk, vv in v.items() if kk != "heldout_loss"} for k, v in summ.items()}, causes=causes)
 
 
 def main(argv: list) -> int:

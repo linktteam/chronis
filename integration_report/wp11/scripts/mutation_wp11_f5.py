@@ -27,6 +27,10 @@ NOISE = T + "test_the_noise_arms_keep_labels_and_missingness_and_change_only_the
 TRANS = T + "test_the_residual_transforms_have_unit_variance_and_the_declared_shape"
 CRIT = T + "test_the_alternative_criteria_and_the_multiplier_scan"
 OFFL = T + "test_the_offline_rule_equals_select_k_by_bic_on_small_fits"
+RD = T + "test_arm_reading_follows_the_declared_thresholds"
+EX = T + "test_explanation_reading_aggregates_its_arms"
+PEN = T + "test_penalty_cell_reading_branches"
+ANA = T + "test_analyze_reports_the_four_explanations"
 MUT = [
     ("F01 K range stops at 5", S, "K_RANGE = (2, 3, 4, 5, 6)", "K_RANGE = (2, 3, 4, 5)", [CONST]),
     ("F02 the old range includes 5", S, "OLD_RANGE = (2, 3, 4)", "OLD_RANGE = (2, 3, 4, 5)", [CONST]),
@@ -72,6 +76,20 @@ MUT = [
     ("F42 n_cells counts every cell", S, "n_cells=int((~np.isnan(X_train)).sum())", "n_cells=int(X_train.size)", [OFFL]),
     ("F43 an unconverged candidate is recorded as converged", S, 'error=f"{type(exc).__name__}: {exc}"[:160], n_converged=0,', 'error=f"{type(exc).__name__}: {exc}"[:160], n_converged=1,', [T + "test_a_non_converging_candidate_is_recorded_not_raised"]),
     ("F44 the error type is not recorded", S, 'error=f"{type(exc).__name__}: {exc}"[:160], n_converged=0,', 'error=f"{exc}"[:160], n_converged=0,', [T + "test_a_non_converging_candidate_is_recorded_not_raised"]),
+    ("F45 arm A may have 3 P users when an arm is SUPPORTED", S, "if pb >= P_MIN_USERS and pa <= 2:", "if pb >= P_MIN_USERS and pa <= 3:", [RD]),
+    ("F46 over-selection tolerance 3 for REFUTED", S, "if pb <= 2 and over_b <= over_a + 2:", "if pb <= 2 and over_b <= over_a + 3:", [RD]),
+    ("F47 REFUTED allows 3 P users", S, "if pb <= 2 and over_b <= over_a + 2:", "if pb <= 3 and over_b <= over_a + 2:", [RD]),
+    ("F48 an explanation is REFUTED when any arm is", S, 'if all(v == "REFUTED" for v in vals):\n        return "REFUTED at the declared strength"', 'if any(v == "REFUTED" for v in vals):\n        return "REFUTED at the declared strength"', [EX]),
+    ("F49 an explanation is SUPPORTED only when all arms are", S, 'if "SUPPORTED" in vals:\n        return "SUPPORTED"\n    if all(v == "REFUTED" for v in vals):\n        return "REFUTED at the declared strength"', 'if all(v == "SUPPORTED" for v in vals):\n        return "SUPPORTED"\n    if all(v == "REFUTED" for v in vals):\n        return "REFUTED at the declared strength"', [EX]),
+    ("F50 more than a third may stay over-selected", S, "over[c] <= len(p_users) / 3.0", "over[c] <= len(p_users) / 2.0", [PEN]),
+    ("F51 three extra under-selected users allowed", S, "under_c <= under_base + 2", "under_c <= under_base + 3", [PEN]),
+    ("F52 a multiplier above 8 is needed for REFUTED", S, "if med > 4.0:", "if med > 8.0:", [PEN]),
+    ("F53 two P users are enough for a penalty verdict", S, "if len(p_users) < P_MIN_USERS:\n        return \"UNTESTED\"", "if len(p_users) < 2:\n        return \"UNTESTED\"", [PEN]),
+    ("F54 no multiplier counts as zero", S, "needed = sorted(math.inf if m is None else m for m in needed)", "needed = sorted(0.0 if m is None else m for m in needed)", [PEN]),
+    ("F55 the penalty explanation needs all cells supported", S, 'if "SUPPORTED" in vals:\n        return "SUPPORTED"\n    if all(v == "REFUTED" for v in vals):\n        return "REFUTED"', 'if all(v == "SUPPORTED" for v in vals):\n        return "SUPPORTED"\n    if all(v == "REFUTED" for v in vals):\n        return "REFUTED"', [PEN]),
+    ("F56 control cells enter the penalty readings", S, "        if planted == 3:\n            base = cells.get((3, t_train, \"A\"))", "        if planted >= 3:\n            base = cells.get((3, t_train, \"A\"))", [ANA]),
+    ("F57 explanation (a) has only the drift arm", S, '"(a) a within-regime drift or weekly cycle": ("E", "W")', '"(a) a within-regime drift or weekly cycle": ("E",)', [ANA]),
+    ("F58 the arms are read against the 240-day arm A", S, "cells.get((3, 120, arm)), cells.get((3, 120, \"A\"))", "cells.get((3, 240, arm)), cells.get((3, 120, \"A\"))", [ANA]),
 ]
 if __name__ == "__main__":
     sys.exit(R.run(MUT, sys.argv[1] if len(sys.argv) > 1 else None, workers=int(sys.argv[2]) if len(sys.argv) > 2 else 2))
