@@ -109,3 +109,57 @@ def test_dwell_planted_start_and_reading():
     assert st["dur_mu"] == pytest.approx(np.full(3, np.log(30.0))) and (st["dur_sigma"] >= Dw.SIGMA_FLOOR).all()
     assert Dw.planted_runs([0, 0, 1, 1, 1, 0]) == [2, 3, 1]
     assert Dw.reading(7, 3, 10) == "OPTIMISATION PROBLEM" and Dw.reading(6, 4, 10) == "MIXED" and Dw.reading(2, 7, 10) == "MODEL PREFERS SWITCHING"
+
+
+# ---- Part 3b: B1 dwell from persistence
+def _sticky(seed=0, T=150, D=20.0, F=6, sep=2.0):
+    rng = np.random.default_rng(seed)
+    reg, r = [], 0
+    while len(reg) < T:
+        reg += [r] * int(rng.geometric(1 / D))
+        r = (r + 1 + rng.integers(0, 2)) % 3
+    reg = np.asarray(reg[:T])
+    mu = rng.normal(0, sep, (3, F))
+    return mu[reg] + rng.normal(size=(T, F)), reg
+
+
+def test_b1_time_scale_grows_with_the_planted_dwell():
+    import f5_b1 as B
+    taus = {D: np.median([B.persistence_tau(_sticky(s, D=D)[0]) for s in range(6)]) for D in (5.0, 20.0)}
+    assert taus[20.0] > 2 * taus[5.0]
+
+
+def test_b1_needs_persistence_and_returns_none_on_white_noise():
+    import f5_b1 as B
+    assert B.persistence_tau(np.random.default_rng(0).normal(size=(150, 6))) is None
+
+
+def test_b1_mean_dwell_formula_and_clip():
+    import f5_b1 as B
+    tau = 10.0
+    assert B.mean_dwell(tau, 3, 45) == pytest.approx(1.5 / (1 - np.exp(-0.1)))
+    assert B.mean_dwell(0.1, 3, 45) == B.D_MIN and B.mean_dwell(1e6, 3, 45) == 45
+    assert (B.LAGS, B.R_MIN, B.MIN_LAGS, B.LOG_SD, B.D_MIN, B.IDENTITY) == (tuple(range(1, 11)), 0.05, 3, 0.5, 2.0, "baseline+dw1+b1")
+
+
+def test_b1_model_keeps_its_dwell_fixed_and_counts_fewer_parameters():
+    import f5_b1 as B
+    from backbone.hssm.model import GaussianHSMM
+    X, _ = _sticky(1)
+    cls = B.fixed_dwell_class(15.0)
+    m = cls(n_regimes=3, n_features=X.shape[1], max_duration=45, seed=3).fit(X, n_iter=30)
+    base = GaussianHSMM(n_regimes=3, n_features=X.shape[1], max_duration=45, seed=3).fit(X, n_iter=30)
+    mean = np.exp(np.asarray(m.dur_mu) + np.asarray(m.dur_sigma) ** 2 / 2)
+    assert np.allclose(mean, 15.0) and np.allclose(m.dur_sigma, B.LOG_SD)
+    assert m.n_params() == base.n_params() - 6 and m.model_identity == "baseline+dw1+b1"
+
+
+def test_b1_class_substitution_is_undone_after_the_call():
+    import f5_b1 as B
+    import backbone.hssm.fitting as fitting
+    old = fitting.GaussianHSMM
+    with pytest.raises(RuntimeError):
+        with B.model_class(B.fixed_dwell_class(10.0)):
+            assert fitting.GaussianHSMM is not old
+            raise RuntimeError("inside")
+    assert fitting.GaussianHSMM is old

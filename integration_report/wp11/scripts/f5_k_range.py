@@ -145,14 +145,28 @@ def fit_job(job: dict) -> dict:
             d = make_data(job)
             X, t_train = d["X"], d["t_train"]
             tf = job.get("tf")                                             # Part 3a: "DW" = the label-free prototype DW1, estimated on the training rows only
-            if tf == "DW":
+            tau = None
+            if tf in ("DW", "B1"):
                 from f5_dw import diff_whiten
                 X = diff_whiten(X, fit_rows=np.arange(len(X)) < t_train)[0]
+                if tf == "B1":                                             # Part 3b: time scale from the training rows only
+                    import f5_b1 as B
+                    tau = B.persistence_tau(X[:t_train])
             elif tf is not None:
                 raise ValueError(f"unknown transform {tf!r}")
             new = "tf" in job or job.get("states")                          # Part 3a jobs store states and the planted labels of the training rows
             dmax = int(ARMS[job["arm"]]["dmax"])
-            per_k = {str(K): fit_one_k(X[:t_train], X, t_train, d["day_missing"], K, int(job["user"]), max_duration=dmax, with_states=bool(new)) for K in K_RANGE}
+            per_k = {}
+            for K in K_RANGE:
+                if tau is not None:
+                    D = B.mean_dwell(tau, K, dmax)
+                    with B.model_class(B.fixed_dwell_class(D)):
+                        per_k[str(K)] = fit_one_k(X[:t_train], X, t_train, d["day_missing"], K, int(job["user"]), max_duration=dmax, with_states=bool(new))
+                    per_k[str(K)].update(b1_applied=True, b1_tau=tau, b1_dwell=D)
+                else:
+                    per_k[str(K)] = fit_one_k(X[:t_train], X, t_train, d["day_missing"], K, int(job["user"]), max_duration=dmax, with_states=bool(new))
+                    if tf == "B1":
+                        per_k[str(K)].update(b1_applied=False, b1_tau=None)
             single = None
             if not ARMS[job["arm"]]["nan_native"]:
                 lp1 = D.gaussian_increments(X[:t_train], X[t_train:])
@@ -174,7 +188,7 @@ def jobs_for_cell(cell: str) -> list:
     assert arm in ARMS, arm
     extra = {}
     if len(parts) == 4:
-        extra = {"tf": "DW"} if parts[3] == "DW" else {"states": True} if parts[3] == "S" else None
+        extra = {"tf": parts[3]} if parts[3] in ("DW", "B1") else {"states": True} if parts[3] == "S" else None
         assert extra is not None, parts[3]
     return [dict(user=u, stratum=s, planted_k=int(planted), t_train=int(t_train), arm=arm, n_init=N_INIT, n_iter=N_ITER, **extra) for s, us in USERS.items() for u in us]
 
