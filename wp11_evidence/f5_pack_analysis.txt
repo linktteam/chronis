@@ -1,0 +1,156 @@
+WP11 F5 pack ANALYSIS (criteria Part 2: R1, R2, R3). 20 development users (easy and hard x Kolkata x seeds 1..10), gate-level; production restart loop, opa's engine settings; diagnosis only, no acceptance result.
+
+=== R1 reproduction (FULL, K on {2,3,4} by the production rule against fit.json) ===
+  easy/kolkata/seed001: here K=4 opa K=4 planted 3 | BIC here [2474.97, 599.23, 402.45] opa [2474.97, 599.23, 402.45] | max rel diff BIC 1.14e-10 ll 2.72e-10
+  easy/kolkata/seed002: here K=4 opa K=4 planted 3 | BIC here [1920.49, 332.66, 196.4] opa [1920.49, 332.66, 196.4] | max rel diff BIC 1.41e-12 ll 1.50e-12
+  easy/kolkata/seed003: here K=4 opa K=4 planted 3 | BIC here [1975.29, 178.65, 52.81] opa [1975.29, 178.65, 52.81] | max rel diff BIC 5.80e-11 ll 1.43e-11
+  easy/kolkata/seed004: here K=4 opa K=4 planted 3 | BIC here [2733.51, 1200.99, 1037.86] opa [2733.51, 1200.99, 1037.86] | max rel diff BIC 3.77e-12 ll 8.38e-12
+  easy/kolkata/seed005: here K=4 opa K=4 planted 3 | BIC here [2388.46, 600.22, 502.51] opa [2388.46, 600.22, 502.51] | max rel diff BIC 1.76e-12 ll 1.28e-11
+  easy/kolkata/seed006: here K=4 opa K=4 planted 3 | BIC here [2006.7, 422.11, 184.73] opa [2006.7, 422.11, 184.73] | max rel diff BIC 7.76e-12 ll 8.93e-12
+  easy/kolkata/seed007: here K=4 opa K=4 planted 3 | BIC here [2591.3, 432.06, 251.16] opa [2591.3, 432.06, 251.16] | max rel diff BIC 3.40e-12 ll 2.67e-12
+  easy/kolkata/seed008: here K=4 opa K=4 planted 3 | BIC here [1371.33, -10.97, -280.05] opa [1371.33, -10.97, -280.05] | max rel diff BIC 2.28e-12 ll 7.29e-14
+  easy/kolkata/seed009: here K=4 opa K=4 planted 3 | BIC here [1225.19, -174.55, -364.23] opa [1225.19, -174.55, -364.23] | max rel diff BIC 9.59e-12 ll 3.73e-12
+  easy/kolkata/seed010: here K=4 opa K=4 planted 3 | BIC here [2434.76, 449.68, 365.47] opa [2434.76, 449.68, 365.47] | max rel diff BIC 5.52e-12 ll 9.79e-12
+  hard/kolkata/seed001: here K=4 opa K=4 planted 3 | BIC here [4501.46, 4160.54, 4051.62] opa [4501.46, 4160.54, 4051.62] | max rel diff BIC 2.74e-12 ll 2.91e-12
+  hard/kolkata/seed002: here K=4 opa K=4 planted 3 | BIC here [4295.07, 4057.07, 3888.4] opa [4295.07, 4057.07, 3888.4] | max rel diff BIC 1.52e-12 ll 1.78e-12
+  hard/kolkata/seed003: here K=4 opa K=4 planted 3 | BIC here [4381.04, 4000.26, 3872.04] opa [4381.04, 4000.26, 3872.04] | max rel diff BIC 1.10e-11 ll 1.23e-11
+  hard/kolkata/seed004: here K=4 opa K=4 planted 3 | BIC here [4417.93, 4117.72, 4034.89] opa [4417.93, 4117.72, 4034.89] | max rel diff BIC 1.67e-12 ll 1.86e-12
+  hard/kolkata/seed005: here K=4 opa K=4 planted 3 | BIC here [4315.95, 4057.33, 3881.16] opa [4315.95, 4057.33, 3881.16] | max rel diff BIC 5.44e-13 ll 6.06e-13
+  hard/kolkata/seed006: here K=4 opa K=4 planted 3 | BIC here [4370.89, 4125.36, 3965.28] opa [4370.89, 4125.36, 3965.28] | max rel diff BIC 1.76e-12 ll 2.03e-12
+  hard/kolkata/seed007: here K=4 opa K=4 planted 3 | BIC here [4448.73, 4082.99, 3964.2] opa [4448.73, 4082.99, 3964.2] | max rel diff BIC 1.20e-11 ll 1.28e-11
+  hard/kolkata/seed008: here K=4 opa K=4 planted 3 | BIC here [4316.2, 4107.67, 3961.9] opa [4316.2, 4107.67, 3961.9] | max rel diff BIC 4.80e-10 ll 5.61e-10
+  hard/kolkata/seed009: here K=4 opa K=4 planted 3 | BIC here [4489.08, 4150.68, 4024.51] opa [4489.08, 4150.68, 4024.51] | max rel diff BIC 2.18e-11 ll 2.32e-11
+  hard/kolkata/seed010: here K=4 opa K=4 planted 3 | BIC here [4362.72, 4072.81, 3947.79] opa [4362.72, 4072.81, 3947.79] | max rel diff BIC 3.27e-12 ll 3.64e-12
+K reproduced (selected K equals the pack's K) in 20 of 20 users (Wilson 84%-100%); largest relative difference of bic_by_k 4.80e-10, of loglik_by_k 5.61e-10 -> IDENTICAL (limit 1e-09); K = 4 reproduced: YES (needs 18 of 20)
+
+=== R2 the widening to K = 6 (FULL) ===
+  easy (10 users): P 10; selected K on {2,3,4} {4: 10}, on {2..6} {5: 3, 6: 7}; MOVES 10; cap is the reason for 10 of 10 P users -> the cap IS the reason; BIC(5) < BIC(4) in 10, BIC(6) < BIC(5) in 7
+  hard (10 users): P 10; selected K on {2,3,4} {4: 10}, on {2..6} {4: 3, 5: 7}; MOVES 7; cap is the reason for 7 of 10 P users -> the cap IS the reason; BIC(5) < BIC(4) in 7, BIC(6) < BIC(5) in 1
+  all (20 users): P 20; selected K on {2,3,4} {4: 20}, on {2..6} {4: 3, 5: 10, 6: 7}; MOVES 17; cap is the reason for 17 of 20 P users -> the cap IS the reason; BIC(5) < BIC(4) in 17, BIC(6) < BIC(5) in 8
+  per user: BIC by K 2..6 | loglik by K 2..6 | selected on {2,3,4} / {2..6}
+   easy/kolkata/seed001 | 2475 599 402 387 313 | -1106 -93 85 177 303 | 4 6  P | collapsed ..... nconv 10/10/10/10/10
+   easy/kolkata/seed002 | 1920 333 196 66 -3 | -829 40 188 337 461 | 4 6  P | collapsed ..... nconv 10/10/10/10/10
+   easy/kolkata/seed003 | 1975 179 53 -59 -72 | -856 117 259 400 496 | 4 6  P | collapsed ..... nconv 10/10/10/10/10
+   easy/kolkata/seed004 | 2734 1201 1038 944 977 | -1235 -394 -233 -102 -29 | 4 5  P | collapsed ..... nconv 10/10/10/10/10
+   easy/kolkata/seed005 | 2388 600 503 421 558 | -1063 -94 35 160 180 | 4 5  P | collapsed ..... nconv 10/10/10/10/10
+   easy/kolkata/seed006 | 2007 422 185 72 -17 | -872 -5 193 334 468 | 4 6  P | collapsed ..... nconv 10/10/10/10/10
+   easy/kolkata/seed007 | 2591 432 251 182 80 | -1164 -10 160 279 420 | 4 6  P | collapsed ..... nconv 10/10/10/10/10
+   easy/kolkata/seed008 | 1371 -11 -280 -365 -458 | -554 212 426 553 689 | 4 6  P | collapsed ..... nconv 10/10/10/10/10
+   easy/kolkata/seed009 | 1225 -175 -364 -443 -487 | -481 294 468 592 703 | 4 6  P | collapsed ..... nconv 10/10/10/10/10
+   easy/kolkata/seed010 | 2435 450 365 246 309 | -1086 -19 103 247 305 | 4 5  P | collapsed ..... nconv 10/10/10/10/10
+   hard/kolkata/seed001 | 4501 4161 4052 4049 4122 | -2119 -1874 -1740 -1654 -1601 | 4 5  P | collapsed ..... nconv 10/10/10/10/10
+   hard/kolkata/seed002 | 4295 4057 3888 3902 3901 | -2016 -1822 -1658 -1581 -1491 | 4 4  P | collapsed ..... nconv 10/10/10/10/10
+   hard/kolkata/seed003 | 4381 4000 3872 3848 3873 | -2059 -1794 -1650 -1554 -1477 | 4 5  P | collapsed ..... nconv 10/10/10/10/10
+   hard/kolkata/seed004 | 4418 4118 4035 3980 4066 | -2077 -1853 -1732 -1620 -1573 | 4 5  P | collapsed ..... nconv 10/10/10/10/10
+   hard/kolkata/seed005 | 4316 4057 3881 3836 3918 | -2026 -1822 -1655 -1548 -1500 | 4 5  P | collapsed ..... nconv 10/10/10/10/10
+   hard/kolkata/seed006 | 4371 4125 3965 3892 3974 | -2054 -1856 -1697 -1576 -1527 | 4 5  P | collapsed ..... nconv 10/10/10/10/10
+   hard/kolkata/seed007 | 4449 4083 3964 3969 4008 | -2093 -1835 -1696 -1614 -1544 | 4 4  P | collapsed ..... nconv 10/10/10/10/10
+   hard/kolkata/seed008 | 4316 4108 3962 3923 3944 | -2026 -1848 -1695 -1591 -1512 | 4 5  P | collapsed ..... nconv 10/10/10/10/10
+   hard/kolkata/seed009 | 4489 4151 4025 4005 4051 | -2113 -1869 -1726 -1632 -1566 | 4 5  P | collapsed ..... nconv 10/10/10/10/10
+   hard/kolkata/seed010 | 4363 4073 3948 3963 4003 | -2050 -1830 -1688 -1611 -1542 | 4 4  P | collapsed ..... nconv 10/10/10/10/10
+  per K (median over the 20 users): K | n_params | median dBIC to K=2 | median dLL to K=2 | no converged restart
+   2 | 53 | +0.0 | +0.0 | 0 of 20
+   3 | 83 | -881.5 | +515.3 | 0 of 20
+   4 | 115 | -1049.2 | +678.7 | 0 of 20
+   5 | 149 | -1100.2 | +788.7 | 0 of 20
+   6 | 185 | -1110.3 | +883.2 | 0 of 20
+
+=== R2 held-out one-step prediction by K (SPLIT: train rows 0..119, test rows 120..149) ===
+  per user: BIC by K (train) | held-out by K | BIC choice on {2..6} / held-out best
+   easy/kolkata/seed001 | 2160 548 434 343 347 | -5.24 -1.14 0.17 0.17 -0.25 | 5 / 5
+   easy/kolkata/seed002 | 1511 388 271 190 113 | -7.87 -3.20 -3.21 -3.37 -3.83 | 6 / 3
+   easy/kolkata/seed003 | 1182 31 -103 -163 -156 | -13.81 -49.24 -52.56 -52.79 -52.77 | 5 / 2
+   easy/kolkata/seed004 | 2283 1024 923 1003 1014 | -7.88 -2.94 -1.74 -2.61 -1.31 | 4 / 6
+   easy/kolkata/seed005 | 1805 393 328 259 315 | -10.71 -3.68 -3.45 -4.62 -3.64 | 5 / 4
+   easy/kolkata/seed006 | 1474 323 188 63 60 | -10.68 -29.05 -29.05 -24.05 -22.01 | 6 / 2
+   easy/kolkata/seed007 | 1880 385 296 223 194 | -11.69 -32.61 -30.46 -35.50 -12.43 | 6 / 2
+   easy/kolkata/seed008 | 781 2 -214 -322 -332 | -14.54 -3.07 -11.38 -10.44 -10.74 | 6 / 3
+   easy/kolkata/seed009 | 1027 -106 -228 -273 -122 | -3.70 1.13 2.14 2.09 1.91 | 5 / 4
+   easy/kolkata/seed010 | 1713 445 311 386 370 | -15.09 -43.79 -22.58 -26.70 -22.78 | 4 / 2
+   hard/kolkata/seed001 | 3531 3299 3257 3259 3364 | -17.51 -14.97 -14.52 -14.86 -14.71 | 4 / 4
+   hard/kolkata/seed002 | 3315 3170 3034 3005 3061 | -16.77 -16.24 -15.59 -15.75 -15.62 | 5 / 4
+   hard/kolkata/seed003 | 3469 3199 3083 3091 3194 | -15.27 -13.43 -13.96 -13.31 -14.94 | 4 / 5
+   hard/kolkata/seed004 | 3482 3259 3183 3153 3286 | -16.10 -14.59 -14.90 -14.57 -14.25 | 5 / 6
+   hard/kolkata/seed005 | 3508 3331 3181 3231 3220 | -13.38 -11.98 -11.44 -11.97 -11.30 | 4 / 6
+   hard/kolkata/seed006 | 3542 3355 3207 3175 3274 | -14.18 -13.04 -12.83 -12.18 -12.57 | 5 / 5
+   hard/kolkata/seed007 | 3577 3294 3193 3211 3251 | -14.70 -13.43 -13.42 -13.12 -14.21 | 4 / 5
+   hard/kolkata/seed008 | 3515 3370 3273 3259 3330 | -13.58 -13.02 -11.88 -11.80 -11.99 | 5 / 5
+   hard/kolkata/seed009 | 3610 3364 3292 3285 3348 | -14.68 -13.14 -12.28 -12.17 -13.12 | 5 / 5
+   hard/kolkata/seed010 | 3533 3288 3252 3276 3380 | -13.99 -13.21 -11.88 -11.45 -13.73 | 4 / 5
+  BIC choice = held-out best K in 5 of 20 users; mean held-out loss of the BIC choice vs the held-out best 3.524 nats/day (median 0.373)
+   K=2: median held-out -13.903; median difference to K=2 +0.000; held-out best at K in 4 users; BIC min at K in 0 users
+   K=3: median held-out -13.175; median difference to K=2 +1.456; held-out best at K in 2 users; BIC min at K in 0 users
+   K=4: median held-out -12.558; median difference to K=2 +1.821; held-out best at K in 4 users; BIC min at K in 7 users
+   K=5: median held-out -12.179; median difference to K=2 +1.974; held-out best at K in 7 users; BIC min at K in 9 users
+   K=6: median held-out -12.847; median difference to K=2 +1.601; held-out best at K in 3 users; BIC min at K in 4 users
+
+=== R3 the extra state against the planted regimes (FULL, the K = 4 fit; development users: planted labels allowed) ===
+  easy/kolkata/seed001: minimum purity 0.98; planted regime 0 split into pieces, larger piece 52% of its days, smaller piece 27 days, at most 6 run(s) per planted segment; effective days per fitted state [56.8, 29.5, 26.6, 37.0]; table (rows planted, columns fitted) [[0, 29, 27, 0], [56, 0, 0, 0], [1, 0, 0, 37]]
+  easy/kolkata/seed002: minimum purity 1.00; planted regime 0 split into pieces, larger piece 53% of its days, smaller piece 35 days, at most 5 run(s) per planted segment; effective days per fitted state [41.0, 35.5, 38.5, 35.0]; table (rows planted, columns fitted) [[0, 35, 39, 0], [41, 0, 0, 0], [0, 0, 0, 35]]
+  easy/kolkata/seed003: minimum purity 1.00; planted regime 0 split into pieces, larger piece 57% of its days, smaller piece 23 days, at most 6 run(s) per planted segment; effective days per fitted state [33.0, 64.0, 28.9, 24.1]; table (rows planted, columns fitted) [[0, 0, 30, 23], [33, 0, 0, 0], [0, 64, 0, 0]]
+  easy/kolkata/seed004: minimum purity 1.00; planted regime 1 split into pieces, larger piece 56% of its days, smaller piece 34 days, at most 8 run(s) per planted segment; effective days per fitted state [43.1, 33.9, 54.0, 19.0]; table (rows planted, columns fitted) [[0, 0, 0, 19], [43, 34, 0, 0], [0, 0, 54, 0]]
+  easy/kolkata/seed005: minimum purity 1.00; planted regime 0 split into pieces, larger piece 66% of its days, smaller piece 20 days, at most 4 run(s) per planted segment; effective days per fitted state [56.0, 19.4, 39.6, 35.0]; table (rows planted, columns fitted) [[0, 20, 39, 0], [56, 0, 0, 0], [0, 0, 0, 35]]
+  easy/kolkata/seed006: minimum purity 1.00; planted regime 0 split into pieces, larger piece 63% of its days, smaller piece 26 days, at most 5 run(s) per planted segment; effective days per fitted state [48.0, 42.5, 27.5, 32.0]; table (rows planted, columns fitted) [[0, 44, 26, 0], [48, 0, 0, 0], [0, 0, 0, 32]]
+  easy/kolkata/seed007: minimum purity 1.00; planted regime 0 split into pieces, larger piece 62% of its days, smaller piece 18 days, at most 4 run(s) per planted segment; effective days per fitted state [52.0, 29.4, 50.6, 18.0]; table (rows planted, columns fitted) [[0, 29, 0, 18], [52, 0, 0, 0], [0, 0, 51, 0]]
+  easy/kolkata/seed008: minimum purity 1.00; planted regime 0 split into pieces, larger piece 61% of its days, smaller piece 29 days, at most 6 run(s) per planted segment; effective days per fitted state [24.0, 46.1, 28.9, 51.0]; table (rows planted, columns fitted) [[0, 46, 29, 0], [24, 0, 0, 0], [0, 0, 0, 51]]
+  easy/kolkata/seed009: minimum purity 0.95; planted regime 0 split into pieces, larger piece 64% of its days, smaller piece 23 days, at most 5 run(s) per planted segment; effective days per fitted state [19.0, 23.3, 46.8, 60.9]; table (rows planted, columns fitted) [[0, 23, 47, 3], [19, 0, 0, 0], [0, 0, 0, 58]]
+  easy/kolkata/seed010: minimum purity 1.00; planted regime 2 split into pieces, larger piece 59% of its days, smaller piece 23 days, at most 6 run(s) per planted segment; effective days per fitted state [56.0, 23.4, 32.6, 38.0]; table (rows planted, columns fitted) [[0, 0, 0, 38], [56, 0, 0, 0], [0, 23, 33, 0]]
+  hard/kolkata/seed001: minimum purity 0.48; planted regime 2 split into pieces, larger piece 54% of its days, smaller piece 23 days, at most 8 run(s) per planted segment; effective days per fitted state [57.0, 34.2, 36.0, 22.8]; table (rows planted, columns fitted) [[4, 8, 0, 14], [20, 16, 11, 8], [37, 9, 23, 0]]
+  hard/kolkata/seed002: minimum purity 0.58; planted regime 2 split into pieces, larger piece 40% of its days, smaller piece 22 days, at most 11 run(s) per planted segment; effective days per fitted state [38.1, 40.6, 37.8, 33.5]; table (rows planted, columns fitted) [[2, 0, 12, 0], [14, 14, 22, 2], [22, 25, 3, 34]]
+  hard/kolkata/seed003: minimum purity 0.48; planted regime 2 split into pieces, larger piece 34% of its days, smaller piece 23 days, at most 10 run(s) per planted segment; effective days per fitted state [49.7, 32.7, 41.2, 26.4]; table (rows planted, columns fitted) [[5, 0, 20, 0], [20, 6, 20, 3], [25, 26, 2, 23]]
+  hard/kolkata/seed004: minimum purity 0.51; planted regime 2 split into pieces, larger piece 34% of its days, smaller piece 19 days, at most 11 run(s) per planted segment; effective days per fitted state [42.5, 39.5, 39.0, 29.1]; table (rows planted, columns fitted) [[4, 2, 19, 1], [14, 13, 10, 8], [27, 25, 8, 19]]
+  hard/kolkata/seed005: minimum purity 0.43; planted regime 2 split into pieces, larger piece 40% of its days, smaller piece 18 days, at most 8 run(s) per planted segment; effective days per fitted state [42.9, 43.4, 41.0, 22.8]; table (rows planted, columns fitted) [[9, 0, 16, 0], [15, 11, 19, 3], [18, 31, 9, 19]]
+  hard/kolkata/seed006: minimum purity 0.45; planted regime 2 split into pieces, larger piece 34% of its days, smaller piece 16 days, at most 6 run(s) per planted segment; effective days per fitted state [44.4, 39.2, 46.8, 19.5]; table (rows planted, columns fitted) [[3, 0, 21, 0], [15, 15, 13, 3], [27, 24, 13, 16]]
+  hard/kolkata/seed007: minimum purity 0.50; planted regime 2 split into pieces, larger piece 52% of its days, smaller piece 21 days, at most 4 run(s) per planted segment; effective days per fitted state [41.2, 41.6, 38.6, 28.5]; table (rows planted, columns fitted) [[6, 11, 2, 19], [13, 21, 4, 8], [21, 10, 34, 1]]
+  hard/kolkata/seed008: minimum purity 0.52; planted regime 2 split into pieces, larger piece 54% of its days, smaller piece 27 days, at most 12 run(s) per planted segment; effective days per fitted state [56.7, 47.3, 31.8, 14.2]; table (rows planted, columns fitted) [[4, 12, 0, 11], [11, 24, 4, 3], [44, 10, 27, 0]]
+  hard/kolkata/seed009: minimum purity 0.35; planted regime 2 split into pieces, larger piece 38% of its days, smaller piece 29 days, at most 12 run(s) per planted segment; effective days per fitted state [40.5, 32.0, 40.7, 36.8]; table (rows planted, columns fitted) [[3, 10, 12, 0], [10, 11, 17, 6], [29, 10, 11, 31]]
+  hard/kolkata/seed010: minimum purity 0.37; planted regime 2 split into pieces, larger piece 37% of its days, smaller piece 24 days, at most 7 run(s) per planted segment; effective days per fitted state [48.6, 40.4, 29.9, 31.2]; table (rows planted, columns fitted) [[4, 0, 0, 9], [25, 5, 5, 11], [23, 34, 24, 10]]
+
+=== step 3 on the pack (criteria Part 2b) ===
+baseline P users (BIC falls 2 > 3 > 4 and K = 4 is selected on {2,3,4}): 20 of 20
+(a) trend / weekly cycle: median trend share 0.000, weekly share 0.000 -> ABSENT, explanation (a) REFUTED on the pack by absence (no arm)
+(b1) non-Gaussian marginals: median skewness share 0.000, excess-kurtosis share 0.000 -> ABSENT, REFUTED on the pack by absence (no arm)
+(c) Dmax truncation: longest planted run per user [19, 20, 20, 21, 21, 22, 23, 24, 25, 27, 33, 36, 38, 40, 43, 43, 45, 46, 47, 54] (Dmax 45) -> NOT refuted (a planted run is longer than Dmax); a minimum-dwell effect is UNTESTED by refit (see R3 for whether the extra state is a contiguous piece)
+(b2) arm Q decorrelated (within-run principal axes, unit variance): 20 users with a record (20 of the 20 baseline P users); features [12]; selected K on {2,3,4} {2: 10, 3: 10}, on {2..6} {2: 10, 3: 10}; at most the planted K in 20 of 20 P users, exactly the planted K in 10 -> CAUSE
+     easy/kolkata/seed001 | BIC 6247 5246 5347 5476 5586 | selected 3 / 3
+     easy/kolkata/seed002 | BIC 5810 5233 5279 5414 5544 | selected 3 / 3
+     easy/kolkata/seed003 | BIC 5819 5247 5328 5431 5571 | selected 3 / 3
+     easy/kolkata/seed004 | BIC 5960 5188 5279 5416 5520 | selected 3 / 3
+     easy/kolkata/seed005 | BIC 6086 5248 5336 5463 5611 | selected 3 / 3
+     easy/kolkata/seed006 | BIC 6093 5221 5302 5430 5512 | selected 3 / 3
+     easy/kolkata/seed007 | BIC 6136 5252 5347 5449 5605 | selected 3 / 3
+     easy/kolkata/seed008 | BIC 5904 5304 5370 5488 5614 | selected 3 / 3
+     easy/kolkata/seed009 | BIC 5693 5242 5346 5466 5602 | selected 3 / 3
+     easy/kolkata/seed010 | BIC 5922 5184 5288 5414 5551 | selected 3 / 3
+     hard/kolkata/seed001 | BIC 5226 5296 5423 5521 5651 | selected 2 / 2
+     hard/kolkata/seed002 | BIC 5180 5265 5381 5473 5627 | selected 2 / 2
+     hard/kolkata/seed003 | BIC 5170 5272 5391 5498 5634 | selected 2 / 2
+     hard/kolkata/seed004 | BIC 5175 5273 5379 5496 5625 | selected 2 / 2
+     hard/kolkata/seed005 | BIC 5149 5233 5339 5487 5598 | selected 2 / 2
+     hard/kolkata/seed006 | BIC 5211 5281 5381 5492 5629 | selected 2 / 2
+     hard/kolkata/seed007 | BIC 5170 5234 5359 5492 5615 | selected 2 / 2
+     hard/kolkata/seed008 | BIC 5164 5262 5381 5514 5636 | selected 2 / 2
+     hard/kolkata/seed009 | BIC 5146 5235 5354 5496 5600 | selected 2 / 2
+     hard/kolkata/seed010 | BIC 5185 5275 5380 5518 5639 | selected 2 / 2
+(b2) arm R independent subset (|r| <= 0.5 with the kept features): 20 users with a record (20 of the 20 baseline P users); features [4]; selected K on {2,3,4} {2: 10, 3: 10}, on {2..6} {2: 10, 3: 10}; at most the planted K in 20 of 20 P users, exactly the planted K in 10 -> CAUSE
+     easy/kolkata/seed001 | BIC 898 257 309 383 448 | selected 3 / 3 | kept [0, 4, 7, 11]
+     easy/kolkata/seed002 | BIC 671 157 200 257 338 | selected 3 / 3 | kept [0, 4, 7, 11]
+     easy/kolkata/seed003 | BIC 695 105 159 238 292 | selected 3 / 3 | kept [0, 4, 7, 11]
+     easy/kolkata/seed004 | BIC 945 486 546 605 718 | selected 3 / 3 | kept [0, 4, 7, 11]
+     easy/kolkata/seed005 | BIC 876 316 353 423 500 | selected 3 / 3 | kept [0, 4, 7, 11]
+     easy/kolkata/seed006 | BIC 690 183 240 314 388 | selected 3 / 3 | kept [0, 4, 7, 11]
+     easy/kolkata/seed007 | BIC 869 195 251 323 403 | selected 3 / 3 | kept [0, 4, 7, 11]
+     easy/kolkata/seed008 | BIC 510 63 108 178 256 | selected 3 / 3 | kept [0, 4, 7, 11]
+     easy/kolkata/seed009 | BIC 454 -15 34 106 199 | selected 3 / 3 | kept [0, 4, 7, 11]
+     easy/kolkata/seed010 | BIC 842 227 284 356 430 | selected 3 / 3 | kept [0, 4, 7, 11]
+     hard/kolkata/seed001 | BIC 1626 1661 1691 1772 1836 | selected 2 / 2 | kept [0, 4, 7, 10]
+     hard/kolkata/seed002 | BIC 1594 1602 1641 1702 1779 | selected 2 / 2 | kept [0, 4, 7, 10]
+     hard/kolkata/seed003 | BIC 1588 1605 1653 1730 1800 | selected 2 / 2 | kept [0, 4, 7, 10]
+     hard/kolkata/seed004 | BIC 1602 1633 1684 1742 1808 | selected 2 / 2 | kept [0, 4, 7, 10]
+     hard/kolkata/seed005 | BIC 1633 1667 1709 1779 1850 | selected 2 / 2 | kept [0, 4, 7, 11]
+     hard/kolkata/seed006 | BIC 1622 1653 1703 1769 1839 | selected 2 / 2 | kept [0, 4, 7, 11]
+     hard/kolkata/seed007 | BIC 1568 1588 1635 1707 1778 | selected 2 / 2 | kept [0, 4, 7, 11]
+     hard/kolkata/seed008 | BIC 1570 1596 1654 1733 1805 | selected 2 / 2 | kept [0, 4, 7, 11]
+     hard/kolkata/seed009 | BIC 1623 1662 1707 1770 1840 | selected 2 / 2 | kept [0, 4, 7, 11]
+     hard/kolkata/seed010 | BIC 1593 1626 1668 1735 1823 | selected 2 / 2 | kept [0, 4, 7, 10]
+(d) penalty, offline on the baseline fits of the 20 P users: users still above the planted K on {2..6} by criterion {'bic': 20, 'bic_cells': 20, 'bic_legacy': 20, 'aic': 20}; smallest multiplier making the selection equal to the planted K, sorted [2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, inf, inf, inf], median 2.0 -> INCONCLUSIVE (cost side not measurable on the pack; a full-covariance count is UNTESTED as written)

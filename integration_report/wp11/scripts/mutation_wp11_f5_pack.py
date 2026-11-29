@@ -38,6 +38,7 @@ REDUND = T + "test_the_redundancy_reading_thresholds_are_two_thirds_and_one_thir
 PEN = T + "test_the_penalty_reading_on_the_pack_branches"
 SECT = T + "test_the_arm_section_reads_the_arms_against_the_baseline_p_users"
 SPY = T + "test_fit_pack_k_passes_the_engine_settings_to_the_production_restart_loop"
+ORDER = T + "test_fit_pack_k_reads_bic_and_loglik_before_any_forward_pass"
 ABS = T + "test_the_absence_rules_follow_the_declared_thresholds"
 MUT = [
     ("M01 the train block is 100 rows", S, "N_TRAIN, N_TEST = 120, 30", "N_TRAIN, N_TEST = 100, 30", [CONST, SPLITJ, SPY]),
@@ -95,6 +96,7 @@ MUT = [
     ("M53 shape absent at 0.5", S, 'med("skew_share") <= 0.10 and med("kurt_share") <= 0.10', 'med("skew_share") <= 0.50 and med("kurt_share") <= 0.50', [ABS]),
     ("M54 Dmax is 50", S, "DMAX = 45 ", "DMAX = 50 ", [CONST, SECT, APPLY]),
     ("M55 the baseline filter admits the arms", S, 'base = [r for r in recs if r["job"].get("arm", "N") == "N"]', "base = list(recs)", [SECT]),
+    ("M56 BIC and loglik read after the forward pass (the Part 2d defect)", S, "rec.update(ok=True, bic=bic_prod, ll=ll_prod, n_params=", "rec.update(ok=True, bic=float(model.bic(n_observations=n_obs)), ll=float(model.log_likelihood_), n_params=", [ORDER]),
 ]
 if __name__ == "__main__":
     sys.exit(R.run(MUT, sys.argv[1] if len(sys.argv) > 1 else None, workers=int(sys.argv[2]) if len(sys.argv) > 2 else 2))

@@ -7,8 +7,8 @@
    "4": 402.44519894017577
   },
   "equal_K": true,
-  "equal_bic": false,
-  "equal_ll": false,
+  "equal_bic": true,
+  "equal_ll": true,
   "loglik_by_k": {
    "2": -1105.7828032020132,
    "3": -93.36528046123226,
@@ -23,8 +23,8 @@
    "4": 196.4045902969454
   },
   "equal_K": true,
-  "equal_bic": false,
-  "equal_ll": false,
+  "equal_bic": true,
+  "equal_ll": true,
   "loglik_by_k": {
    "2": -828.5442686937148,
    "3": 39.919141634699244,
@@ -39,8 +39,8 @@
    "4": 4051.6246439893084
   },
   "equal_K": true,
-  "equal_bic": false,
-  "equal_ll": false,
+  "equal_bic": true,
+  "equal_ll": true,
   "loglik_by_k": {
    "2": -2119.0276337349683,
    "3": -1874.0245477501726,

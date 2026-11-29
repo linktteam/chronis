@@ -154,6 +154,39 @@ def test_a_full_job_matches_a_direct_production_fit_per_k(tmp_path):
     json.dumps(rec)                                                                                    # the record is JSON-safe
 
 
+def test_fit_pack_k_reads_bic_and_loglik_before_any_forward_pass(monkeypatch):
+    """Part 2d: `_forward_backward` re-evaluates and overwrites `log_likelihood_` (last digit); production (`select_k_by_bic`, hence `fit_hssm`) reads BIC and the log-likelihood
+    right after the fit. The harness must read them at the same point, so that its per-K numbers equal `fit_hssm`'s exactly."""
+    import backbone.hssm.fitting as fitting
+    from backbone.hssm.gating import count_present_sessions
+    X, _ = _planted_data()
+    X[7] = np.nan
+    ts = np.arange(60.0)
+    dm = np.isnan(X).all(axis=1)
+    real = fitting.fit_with_random_restarts
+    seen = {}
+
+    def wrapped(Xa, **kw):
+        model, log = real(Xa, **kw)
+        seen["ll"] = float(model.log_likelihood_)
+        seen["bic"] = float(model.bic(n_observations=count_present_sessions(Xa)))
+        orig = model._forward_backward
+
+        def moved(Xb):                                                          # a forward pass that moves the stored value, as the real one does in the last digit
+            out = orig(Xb)
+            model.log_likelihood_ = model.log_likelihood_ + 1.0
+            return out
+        model._forward_backward = moved
+        return model, log
+    monkeypatch.setattr(fitting, "fit_with_random_restarts", wrapped)
+    rec = P.fit_pack_k(X, X, 60, dm, ts, 2, n_init=10, n_iter=60, heldout=False)
+    assert rec["ok"] and rec["ll"] == seen["ll"] and rec["bic"] == seen["bic"]
+    monkeypatch.setattr(fitting, "fit_with_random_restarts", real)
+    _, rep = fitting.select_k_by_bic(X, n_features=3, k_candidates=(2,), n_init=10, n_iter=60, max_duration=45, base_seed=0, timestamps=ts)
+    rec2 = P.fit_pack_k(X, X, 60, dm, ts, 2, n_init=10, n_iter=60, heldout=False)
+    assert rec2["bic"] == rep["bic_by_k"][2] and rec2["ll"] == rep["loglik_by_k"][2]
+
+
 def test_a_split_job_trains_on_120_rows_and_scores_the_last_30(tmp_path):
     X, reg = _planted_data(T=150, runs=((0, 50, 0), (50, 100, 1), (100, 150, 2)))
     X[130] = np.nan
