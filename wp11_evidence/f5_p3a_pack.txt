@@ -9,7 +9,12 @@ DW: selected K on 2..6: 3: 6, 4: 4; on 2..4: 3: 6, 4: 4; planted K = 3 selected 
     selected K (2..6) : macro-F1 median 1.000 mean 0.971 | transitions precision 1.00 recall 1.00 false/100d 0.0 | fitted dwell median 16.8 d
     selected K (2..4) : macro-F1 median 1.000 mean 0.971 | transitions precision 1.00 recall 1.00 false/100d 0.0 | fitted dwell median 16.8 d
     K = 3 forced      : macro-F1 median 1.000 mean 1.000 | transitions precision 1.00 recall 1.00 false/100d 0.0 | fitted dwell median 18.6 d
-per user (N K sel / DW K sel / DW F1 at its K / DW F1 at K=3): seed001 6/3/1.00/1.00; seed002 6/4/0.98/1.00; seed003 6/3/1.00/1.00; seed004 5/3/1.00/1.00; seed005 5/3/1.00/1.00; seed006 6/4/0.93/1.00; seed007 6/3/1.00/1.00; seed008 6/4/0.90/1.00; seed009 6/4/0.90/1.00; seed010 5/3/1.00/1.00
+B1: selected K on 2..6: 3: 10; on 2..4: 3: 10; planted K = 3 selected (2..6) in 10 of 10 1.00
+    selected K (2..6) : macro-F1 median 1.000 mean 1.000 | transitions precision 1.00 recall 1.00 false/100d 0.0 | fitted dwell median 8.7 d
+    selected K (2..4) : macro-F1 median 1.000 mean 1.000 | transitions precision 1.00 recall 1.00 false/100d 0.0 | fitted dwell median 8.7 d
+    K = 3 forced      : macro-F1 median 1.000 mean 1.000 | transitions precision 1.00 recall 1.00 false/100d 0.0 | fitted dwell median 8.7 d
+per user (DW: K sel / F1 at its K / F1 at K=3 / fitted dwell at K=3): seed001 3/1.00/1.00/19; seed002 4/0.98/1.00/19; seed003 3/1.00/1.00/17; seed004 3/1.00/1.00/19; seed005 3/1.00/1.00/18; seed006 4/0.93/1.00/16; seed007 3/1.00/1.00/17; seed008 4/0.90/1.00/19; seed009 4/0.90/1.00/19; seed010 3/1.00/1.00/19
+per user (B1: K sel / F1 at its K / F1 at K=3 / fitted dwell at K=3): seed001 3/1.00/1.00/8; seed002 3/1.00/1.00/8; seed003 3/1.00/1.00/8; seed004 3/1.00/1.00/13; seed005 3/1.00/1.00/9; seed006 3/1.00/1.00/12; seed007 3/1.00/1.00/10; seed008 3/1.00/1.00/8; seed009 3/1.00/1.00/8; seed010 3/1.00/1.00/11
 
 === hard ===
 N : selected K on 2..6: 4: 3, 5: 7; on 2..4: 4: 10; planted K = 3 selected (2..6) in 0 of 10 0.00
@@ -20,5 +25,10 @@ DW: selected K on 2..6: 2: 10; on 2..4: 2: 10; planted K = 3 selected (2..6) in 
     selected K (2..6) : macro-F1 median 0.483 mean 0.471 | transitions precision 0.54 recall 0.60 false/100d 2.1 | fitted dwell median 3.6 d
     selected K (2..4) : macro-F1 median 0.483 mean 0.471 | transitions precision 0.54 recall 0.60 false/100d 2.1 | fitted dwell median 3.6 d
     K = 3 forced      : macro-F1 median 0.567 mean 0.573 | transitions precision 0.39 recall 0.60 false/100d 3.1 | fitted dwell median 2.4 d
-per user (N K sel / DW K sel / DW F1 at its K / DW F1 at K=3): seed001 5/2/0.49/0.67; seed002 4/2/0.47/0.44; seed003 5/2/0.50/0.55; seed004 5/2/0.49/0.65; seed005 5/2/0.47/0.57; seed006 5/2/0.37/0.47; seed007 4/2/0.53/0.72; seed008 5/2/0.49/0.56; seed009 5/2/0.48/0.58; seed010 4/2/0.43/0.51
+B1: selected K on 2..6: 2: 10; on 2..4: 2: 10; planted K = 3 selected (2..6) in 0 of 10 0.00
+    selected K (2..6) : macro-F1 median 0.506 mean 0.502 | transitions precision 0.46 recall 0.60 false/100d 2.8 | fitted dwell median 18.4 d
+    selected K (2..4) : macro-F1 median 0.506 mean 0.502 | transitions precision 0.46 recall 0.60 false/100d 2.8 | fitted dwell median 18.4 d
+    K = 3 forced      : macro-F1 median 0.765 mean 0.707 | transitions precision 0.38 recall 0.80 false/100d 4.2 | fitted dwell median 13.8 d
+per user (DW: K sel / F1 at its K / F1 at K=3 / fitted dwell at K=3): seed001 2/0.49/0.67/0; seed002 2/0.47/0.44/3; seed003 2/0.50/0.55/3; seed004 2/0.49/0.65/2; seed005 2/0.47/0.57/3; seed006 2/0.37/0.47/1; seed007 2/0.53/0.72/2; seed008 2/0.49/0.56/3; seed009 2/0.48/0.58/5; seed010 2/0.43/0.51/2
+per user (B1: K sel / F1 at its K / F1 at K=3 / fitted dwell at K=3): seed001 2/0.46/0.85/9; seed002 2/0.54/0.50/14; seed003 2/0.52/0.81/15; seed004 2/0.50/0.89/18; seed005 2/0.47/0.48/9; seed006 2/0.45/0.63/11; seed007 2/0.56/0.76/17; seed008 2/0.54/0.85/15; seed009 2/0.52/0.54/14; seed010 2/0.46/0.76/10
 

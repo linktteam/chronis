@@ -163,3 +163,9 @@ def test_b1_class_substitution_is_undone_after_the_call():
             assert fitting.GaussianHSMM is not old
             raise RuntimeError("inside")
     assert fitting.GaussianHSMM is old
+
+
+def test_the_p2_reading_helps_not_hurt_hurts():
+    import f5_p3a as A
+    assert A.hurt_reading(10, 11) == "HELPS" and A.hurt_reading(10, 10) == "NOT HURT" and A.hurt_reading(10, 9) == "NOT HURT" and A.hurt_reading(10, 8) == "HURTS"
+    assert A.NOT_HURT == 1

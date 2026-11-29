@@ -159,10 +159,10 @@ def fit_job(job: dict) -> dict:
             per_k = {}
             for K in K_RANGE:
                 if tau is not None:
-                    D = B.mean_dwell(tau, K, dmax)
-                    with B.model_class(B.fixed_dwell_class(D)):
+                    dwell = B.mean_dwell(tau, K, dmax)                       # (not `D`: that name is dual_lib in this function)
+                    with B.model_class(B.fixed_dwell_class(dwell)):
                         per_k[str(K)] = fit_one_k(X[:t_train], X, t_train, d["day_missing"], K, int(job["user"]), max_duration=dmax, with_states=bool(new))
-                    per_k[str(K)].update(b1_applied=True, b1_tau=tau, b1_dwell=D)
+                    per_k[str(K)].update(b1_applied=True, b1_tau=tau, b1_dwell=dwell)
                 else:
                     per_k[str(K)] = fit_one_k(X[:t_train], X, t_train, d["day_missing"], K, int(job["user"]), max_duration=dmax, with_states=bool(new))
                     if tf == "B1":
