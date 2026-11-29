@@ -1,14 +1,20 @@
 WP11 F5 Part 3a P2/P3: own WP10A-style generator, development users 12001..12018, 120 training days. Selected K on 2..6 = planted K, baseline (N) against DW1.
 
-planted K | arm | N correct | DW correct | N selected-K counts | DW selected-K counts | reading (not hurt: DW >= N - 1)
-2 | A | 16 of 18 | 16 of 18 | 2: 16, 3: 2 | 2: 16, 3: 2 | NOT HURT
-2 | B | 16 of 18 | 16 of 18 | 2: 16, 3: 2 | 2: 16, 3: 2 | NOT HURT
-3 | A | 11 of 18 | 10 of 18 | 2: 7, 3: 11 | 2: 8, 3: 10 | NOT HURT
-3 | B | 9 of 18 | 9 of 18 | 2: 9, 3: 9 | 2: 9, 3: 9 | NOT HURT
-3 | G | 8 of 18 | 10 of 18 | 2: 2, 3: 8, 4: 8 | 3: 10, 4: 7, 5: 1 | HELPS
-3 | S | 11 of 18 | 12 of 18 | 2: 2, 3: 11, 4: 5 | 3: 12, 4: 6 | HELPS
-4 | A | 6 of 18 | 5 of 18 | 2: 4, 3: 8, 4: 6 | 2: 4, 3: 9, 4: 5 | NOT HURT
-4 | B | 6 of 18 | 6 of 18 | 2: 5, 3: 7, 4: 6 | 2: 5, 3: 7, 4: 6 | NOT HURT
-5 | A | missing (N 18, DW 0)
+planted K | arm | prototype | N correct | prototype correct | N selected-K counts | prototype selected-K counts | reading (not hurt: prototype >= N - 1)
+2 | A | B1 | 16 of 18 | 16 of 18 | 2: 16, 3: 2 | 2: 16, 3: 1, 4: 1 | NOT HURT
+2 | A | DW | 16 of 18 | 16 of 18 | 2: 16, 3: 2 | 2: 16, 3: 2 | NOT HURT
+2 | B | B1 | 16 of 18 | 17 of 18 | 2: 16, 3: 2 | 2: 17, 3: 1 | HELPS
+2 | B | DW | 16 of 18 | 16 of 18 | 2: 16, 3: 2 | 2: 16, 3: 2 | NOT HURT
+3 | A | B1 | 11 of 18 | 10 of 18 | 2: 7, 3: 11 | 2: 8, 3: 10 | NOT HURT
+3 | A | DW | 11 of 18 | 10 of 18 | 2: 7, 3: 11 | 2: 8, 3: 10 | NOT HURT
+3 | B | B1 | 9 of 18 | 9 of 18 | 2: 9, 3: 9 | 2: 9, 3: 9 | NOT HURT
+3 | B | DW | 9 of 18 | 9 of 18 | 2: 9, 3: 9 | 2: 9, 3: 9 | NOT HURT
+3 | G | DW | 8 of 18 | 10 of 18 | 2: 2, 3: 8, 4: 8 | 3: 10, 4: 7, 5: 1 | HELPS
+3 | S | DW | 11 of 18 | 12 of 18 | 2: 2, 3: 11, 4: 5 | 3: 12, 4: 6 | HELPS
+4 | A | B1 | 6 of 18 | 5 of 18 | 2: 4, 3: 8, 4: 6 | 2: 4, 3: 9, 4: 5 | NOT HURT
+4 | A | DW | 6 of 18 | 5 of 18 | 2: 4, 3: 8, 4: 6 | 2: 4, 3: 9, 4: 5 | NOT HURT
+4 | B | B1 | 6 of 18 | 5 of 18 | 2: 5, 3: 7, 4: 6 | 2: 5, 3: 8, 4: 5 | NOT HURT
+4 | B | DW | 6 of 18 | 6 of 18 | 2: 5, 3: 7, 4: 6 | 2: 5, 3: 7, 4: 6 | NOT HURT
 
-P2/P3 overall: DW1 does not hurt in any cell
+P2/P3 overall B1: does not hurt in any cell
+P2/P3 overall DW: does not hurt in any cell
