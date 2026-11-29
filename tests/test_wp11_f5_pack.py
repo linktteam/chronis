@@ -167,10 +167,10 @@ def test_a_full_job_scores_no_held_out_block_and_a_split_job_scores_one_per_k(tm
     X, reg = _planted_data(T=150, runs=((0, 50, 0), (50, 100, 1), (100, 150, 2)))
     make_pack(tmp_path, X=X, reg=reg, T=150)
     monkeypatch.setattr(P, "K_RANGE", (2, 3))
-    rec = P.fit_job(dict(user=UID, mode="FULL", root=str(tmp_path), n_init=3, n_iter=20, bypass=False))
-    assert rec["ok"] and calls == []
-    rec = P.fit_job(dict(user=UID, mode="SPLIT", root=str(tmp_path), n_init=3, n_iter=20, bypass=False))
-    assert rec["ok"] and len(calls) == 2
+    rec = P.fit_job(dict(user=UID, mode="FULL", root=str(tmp_path), n_init=10, n_iter=60, bypass=False))
+    assert rec["ok"] and all(v["ok"] for v in rec["per_k"].values()) and calls == []
+    rec = P.fit_job(dict(user=UID, mode="SPLIT", root=str(tmp_path), n_init=10, n_iter=60, bypass=False))
+    assert rec["ok"] and all(v["ok"] for v in rec["per_k"].values()) and len(calls) == 2
 
 
 def test_fit_pack_k_reads_bic_and_loglik_before_any_forward_pass(monkeypatch):
@@ -241,10 +241,10 @@ def test_the_identity_check_equals_fit_hssm_exactly(tmp_path, monkeypatch):
     r2 = P.identity_check(str(tmp_path), str(fits))[UID]
     assert r2["equal_bic"] and not r2["equal_ll"]
     rec["per_k"]["2"]["ll"] -= 1e-9
-    rec["per_k"]["3"]["bic"] = rec["per_k"]["3"]["bic"] - 1000.0                                      # a different selected K is seen too
-    rec["per_k"]["3"]["ll"] = rec["per_k"]["3"]["ll"] + 1000.0
+    other = 3 if r["K"] == 2 else 2                                                                    # make my offline choice the OTHER K: a different selected K must be seen too
+    rec["per_k"][str(other)]["bic"] = min(v["bic"] for v in rec["per_k"].values()) - 1000.0
     fits.write_text(json.dumps(rec) + "\n")
-    assert not P.identity_check(str(tmp_path), str(fits))[UID]["equal_K"] or rec["per_k"]["3"]["bic"] < rec["per_k"]["2"]["bic"]
+    assert P.identity_check(str(tmp_path), str(fits))[UID]["equal_K"] is False
 
 
 def test_run_jobs_is_resumable(tmp_path, monkeypatch):
@@ -393,6 +393,17 @@ def test_the_decorrelating_arm_gives_an_identity_within_run_covariance_and_keeps
     assert np.isfinite(np.delete(P.whiten_within_runs(np.delete(flat, 7, axis=0), np.delete(reg, 7)), 0, axis=0)).all()
 
 
+def test_the_decorrelating_arm_floors_the_eigenvalues_of_a_rank_deficient_covariance():
+    """A feature that is an exact copy of another makes the within-run covariance singular (an eigenvalue at rounding level, possibly negative): the floor keeps the output finite and
+    the degenerate axis near zero (the whitened trace is the rank, 2, not 3)."""
+    X, reg = _planted_data()
+    X[:, 2] = X[:, 0]
+    W = P.whiten_within_runs(X, reg)
+    assert np.isfinite(W).all()
+    C, _ = P.pooled_within_cov(W, reg)
+    assert abs(np.trace(C) - 2.0) < 1e-6
+
+
 def test_the_independent_subset_keeps_a_feature_only_when_every_kept_correlation_is_small():
     X, reg = _correlated_runs()
     assert P.independent_subset(X, reg) == [0, 2]                                                    # f1 ~ f0 and f3 ~ -f2 are dropped
@@ -465,6 +476,7 @@ P_FIX = (-1000.0, -900.0, -846.0, -840.0, -836.0)          # P; ln(cells) penalt
 P_STUCK = (-1000.0, -900.0, -820.0, -815.0, -810.0)        # P; every alternative still selects 4; multiplier 2 gives 3
 P_HUGE = (-1000.0, -930.0, -700.0, -690.0, -680.0)         # P; no scanned multiplier gives K = 3
 P_SIX = (-1000.0, -600.0, -350.0, -347.0, -345.0)          # P; multiplier 6 gives 3
+P_CELLS = (-1000.0, -900.0, -835.0, -832.0, -830.0)      # P; ln(cells) penalty selects 3, the legacy transition count still selects 4
 
 
 def test_the_penalty_reading_on_the_pack_branches():
@@ -483,6 +495,12 @@ def test_the_penalty_reading_on_the_pack_branches():
     over_third = [_pk(P_FIX) for _ in range(3)] + [_pk(P_STUCK) for _ in range(3)]
     assert P.penalty_reading_pack(over_third)["over"]["bic_cells"] == 3 and P.penalty_reading_pack(over_third)["reading"] == "INCONCLUSIVE"
     assert P.penalty_reading_pack([])["reading"] == "UNTESTED"
+    cells = [_pk(P_CELLS) for _ in range(3)]
+    rc = P.penalty_reading_pack(cells)
+    assert rc["over"]["bic"] == 3 and rc["over"]["bic_cells"] == 0 and rc["over"]["bic_legacy"] == 3 and rc["reading"] == "SUPPORTED"      # either criterion is enough ("bic_cells or bic_legacy")
+    two_fifths = [_pk(P_FIX) for _ in range(3)] + [_pk(P_STUCK) for _ in range(2)]
+    r5 = P.penalty_reading_pack(two_fifths)
+    assert r5["over"]["bic_cells"] == 2 and r5["over"]["bic_legacy"] == 2 and r5["reading"] == "INCONCLUSIVE"                          # 2 of 5 is more than one third
 
 
 def test_the_arm_section_reads_the_arms_against_the_baseline_p_users(tmp_path):
@@ -554,6 +572,16 @@ def test_the_absence_rules_follow_the_declared_thresholds(tmp_path):
     make(tmp_path / "trend", trend)
     a2 = [ln for ln in P.analyze(str(tmp_path / "trend"), base).splitlines() if ln.startswith("(a) trend")][0]
     assert "PRESENT (an arm would be needed; not run)" in a2
+    some_trend = plain.copy()                                                                                    # 4 of 12 features trend: share 1/3, above 0.10 and below 0.50
+    some_trend[:, :4] += np.concatenate([np.linspace(0, 6, 50)] * 3)[:, None]
+    make(tmp_path / "some_trend", some_trend)
+    a3 = [ln for ln in P.analyze(str(tmp_path / "some_trend"), base).splitlines() if ln.startswith("(a) trend")][0]
+    assert "PRESENT (an arm would be needed; not run)" in a3
+    some_skew = plain.copy()
+    some_skew[:, :4] = np.exp(rng.normal(0, 1, (150, 4)))
+    make(tmp_path / "some_skew", some_skew)
+    b3 = [ln for ln in P.analyze(str(tmp_path / "some_skew"), base).splitlines() if ln.startswith("(b1)")][0]
+    assert "PRESENT (an arm would be needed; not run)" in b3
     skewed = np.exp(rng.normal(0, 1, (150, 12)))
     make(tmp_path / "skew", skewed)
     b2 = [ln for ln in P.analyze(str(tmp_path / "skew"), base).splitlines() if ln.startswith("(b1)")][0]

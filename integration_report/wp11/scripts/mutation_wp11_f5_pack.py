@@ -1,6 +1,7 @@
 """WP11 F5 on the pack: mutation control of the study script (`f5_pack.py`) against `tests/test_wp11_f5_pack.py` (criteria Part 2 and 2b).
 Caught only if the NAMED test fails by its own assertion (runner: `mutation_runner10b.py`); the unmutated control runs first in the same invocation.
 usage: PYTHONPATH=. python3.12 integration_report/wp11/scripts/mutation_wp11_f5_pack.py [out.txt] [workers]"""
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -39,6 +40,7 @@ PEN = T + "test_the_penalty_reading_on_the_pack_branches"
 SECT = T + "test_the_arm_section_reads_the_arms_against_the_baseline_p_users"
 SPY = T + "test_fit_pack_k_passes_the_engine_settings_to_the_production_restart_loop"
 ORDER = T + "test_fit_pack_k_reads_bic_and_loglik_before_any_forward_pass"
+FLOOR = T + "test_the_decorrelating_arm_floors_the_eigenvalues_of_a_rank_deficient_covariance"
 NOHELD = T + "test_a_full_job_scores_no_held_out_block_and_a_split_job_scores_one_per_k"
 ABS = T + "test_the_absence_rules_follow_the_declared_thresholds"
 MUT = [
@@ -77,7 +79,7 @@ MUT = [
     ("M33 the cap counts only K = 6", S, "(S.select_offline(full[uid][\"per_k\"], K_RANGE) or 0) >= 5]", "(S.select_offline(full[uid][\"per_k\"], K_RANGE) or 0) >= 6]", [CAP]),
     ("M34 the relative difference is absolute", S, "return abs(a - b) / max(abs(b), 1e-300)", "return abs(a - b)", [REL]),
     ("M35 the degrees of freedom ignore the runs", S, "dof = n - n_runs", "dof = n", [COV]),
-    ("M36 the eigenvalues are not floored", S, "lam = np.maximum(lam, EIG_FLOOR * lam.max())", "lam = lam", [WHITE]),
+    ("M36 the eigenvalues are not floored", S, "lam = np.maximum(lam, EIG_FLOOR * lam.max())", "lam = lam", [WHITE, FLOOR]),
     ("M37 the axes are multiplied by the sd", S, "return X @ (V / np.sqrt(lam))", "return X @ (V * np.sqrt(lam))", [WHITE]),
     ("M38 partial rows are not refused", S, "    if partial.any():\n        raise ValueError(\"rows with some but not all features missing are not supported by arm Q\")", "    if False:\n        raise ValueError(\"x\")", [WHITE]),
     ("M39 a feature is kept only when strictly below", S, "if all(abs(corr[f, g]) <= r_max for g in kept):", "if all(abs(corr[f, g]) < r_max for g in kept):", [INDEP]),
@@ -100,4 +102,6 @@ MUT = [
     ("M56 BIC and loglik read after the forward pass (the Part 2d defect)", S, "rec.update(ok=True, bic=bic_prod, ll=ll_prod, n_params=", "rec.update(ok=True, bic=float(model.bic(n_observations=n_obs)), ll=float(model.log_likelihood_), n_params=", [ORDER]),
 ]
 if __name__ == "__main__":
-    sys.exit(R.run(MUT, sys.argv[1] if len(sys.argv) > 1 else None, workers=int(sys.argv[2]) if len(sys.argv) > 2 else 2))
+    only = os.environ.get("MUT_ONLY")                          # e.g. MUT_ONLY=M12,M15: re-run only these mutants (the control still runs first, on their named tests)
+    chosen = [m for m in MUT if m[0].split()[0] in only.split(",")] if only else MUT
+    sys.exit(R.run(chosen, sys.argv[1] if len(sys.argv) > 1 else None, workers=int(sys.argv[2]) if len(sys.argv) > 2 else 2))
