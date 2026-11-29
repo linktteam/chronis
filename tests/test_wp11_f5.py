@@ -411,6 +411,7 @@ def _user(lls, planted=3, user=1, arm="A", n_cells=600, t_train=120):
 P_FIX = (-1000.0, -900.0, -846.0, -840.0, -836.0)         # P; the heavier ln(cells) penalty selects 3
 P_STUCK = (-1000.0, -900.0, -820.0, -815.0, -810.0)       # P; every alternative still selects 4; K = 3 is reached with multiplier 2
 P_HUGE = (-1000.0, -930.0, -700.0, -690.0, -680.0)        # P; no scanned multiplier gives exactly K = 3
+P_SIX = (-1000.0, -600.0, -350.0, -347.0, -345.0)         # P; the multiplier at which K = 3 is selected is 6 (above 4, below the largest scanned value 8)
 CLEAN = (-1000.0, -870.0, -866.0, -864.0, -863.0)         # selects 3 everywhere
 UNDER_CELLS = (-1000.0, -950.0, -945.0, -943.0, -942.0)   # BIC selects 3, bic_cells and bic_legacy select 2
 
@@ -420,6 +421,7 @@ def test_the_fixture_users_behave_as_the_readings_assume():
     assert F.select_offline(_user(P_FIX)["per_k"], F.K_RANGE, "bic_cells") == 3 and F.select_offline(_user(P_STUCK)["per_k"], F.K_RANGE, "bic_cells") == 4
     assert F.select_offline(_user(UNDER_CELLS)["per_k"], F.K_RANGE) == 3 and F.select_offline(_user(UNDER_CELLS)["per_k"], F.K_RANGE, "bic_cells") == 2
     assert F.multiplier_needed(_user(P_STUCK)["per_k"], 3, exact=True) == 2.0 and F.multiplier_needed(_user(P_HUGE)["per_k"], 3, exact=True) is None
+    assert F.pattern_p(_user(P_SIX)["per_k"]) and F.multiplier_needed(_user(P_SIX)["per_k"], 3, exact=True) == 6.0
 
 
 def test_arm_reading_follows_the_declared_thresholds():
@@ -432,6 +434,7 @@ def test_arm_reading_follows_the_declared_thresholds():
     assert F.arm_reading(cell(3), base2) == "SUPPORTED"                               # arm A with 2 P users still counts as "at most 2"
     base3 = [_user(P_FIX if u < 3 else CLEAN, user=u) for u in range(18)]
     assert F.arm_reading(cell(5), base3) == "INCONCLUSIVE"                             # arm A already has 3: the arm does not stand out
+    assert F.arm_reading(cell(3), base3) == "INCONCLUSIVE"                             # 3 P users in the arm is not "at most 2": not REFUTED either
     assert F.arm_reading(cell(2), clean) == "REFUTED" and F.arm_reading(cell(0), clean) == "REFUTED"
     # at most 2 P users but more than 2 users above the planted K: not REFUTED (over-selection to K = 5 or 6 is not a P user)
     over5 = (-1000.0, -900.0, -899.0, -700.0, -690.0)                                  # selects 5: BIC(3) < BIC(4), so not P, but over-selects
@@ -473,6 +476,8 @@ def test_penalty_cell_reading_branches():
     assert F.penalty_cell_reading(half, base) == "REFUTED"
     third = [_user(P_HUGE, user=u) for u in range(1)] + [_user(P_STUCK, user=u) for u in range(1, 4)] + [_user(CLEAN, user=u) for u in range(4, 18)]
     assert F.penalty_cell_reading(third, base) == "INCONCLUSIVE"                                          # median 2.0
+    six = [_user(P_SIX, user=u) for u in range(4)] + [_user(CLEAN, user=u) for u in range(4, 18)]
+    assert F.penalty_cell_reading(six, base) == "REFUTED"                                                 # median multiplier 6: above 4 (a mutated limit of 8 would not refute)
     assert F.penalty_explanation_reading({"120:A": "UNTESTED"}) == "UNTESTED" and F.penalty_explanation_reading({}) == "UNTESTED"
     assert F.penalty_explanation_reading({"120:A": "UNTESTED", "120:S": "SUPPORTED"}) == "SUPPORTED"
     assert F.penalty_explanation_reading({"120:S": "REFUTED", "240:A": "UNTESTED"}) == "REFUTED"
@@ -492,6 +497,6 @@ def test_analyze_reports_the_four_explanations():
     assert r["(c) the duration structure"]["reading"] == "NOT RUN"
     assert r["(d) the BIC penalty itself"]["reading"] == "SUPPORTED" and r["(d) the BIC penalty itself"]["arms"]["120:S"] == "SUPPORTED"
     # the control cells (planted K != 3) never enter the readings
-    ctl = [_user(P_FIX, planted=4, user=u, t_train=240) for u in range(18)]
+    ctl = [_user(P_FIX, planted=4, user=u, t_train=240) for u in range(18)] + [_user(P_FIX, planted=4, user=u, arm="H") for u in range(18)]
     _, js2 = F.analyze(recs + ctl)
-    assert set(js2["readings"]["(d) the BIC penalty itself"]["arms"]) == {"120:A", "120:S", "120:E", "120:W"}          # the planted-K = 4 control cell (240:A) is not read
+    assert set(js2["readings"]["(d) the BIC penalty itself"]["arms"]) == {"120:A", "120:S", "120:E", "120:W"}          # the planted-K = 4 control cells (240:A and 120:H) are not read
