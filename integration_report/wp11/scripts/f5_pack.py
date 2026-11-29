@@ -45,7 +45,7 @@ IDENTITY_USERS = ("easy/kolkata/seed001", "easy/kolkata/seed002", "hard/kolkata/
 MIN_RUN = 12                                              # D1: planted runs shorter than this are not used
 SLOPE_T, ANOVA_P, SKEW_ABS, KURT_ABS, CORR_ABS = 3.0, 0.01, 0.5, 1.0, 0.7                      # D1 descriptive thresholds (criteria Part 2)
 EXACT = 1e-9                                              # "identical" in R1: relative difference at most this
-ARMS = ("N", "Q", "R")
+ARMS = ("N", "Q", "R", "DW")                     # DW = the label-free prototype DW1 (Part 3a); Q and R use planted labels (diagnosis only)
 INDEP_R = 0.5                                             # arm R: a feature is kept when |r| with every kept feature is at most this (criteria Part 2b)
 EIG_FLOOR = 1e-10                                         # arm Q: eigenvalues are floored at this times the largest
 DMAX = 45                                                 # (c): a planted run longer than this would be truncated by the duration model
@@ -215,6 +215,9 @@ def apply_arm(arm: str, X: np.ndarray, regimes: np.ndarray) -> tuple:
     if arm == "R":
         kept = independent_subset(X, regimes)
         return X[:, kept], kept
+    if arm == "DW":                                                   # label-free: `regimes` is not used
+        from f5_dw import diff_whiten
+        return diff_whiten(X)[0], None
     raise ValueError(f"unknown arm {arm!r}")
 
 

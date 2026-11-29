@@ -309,3 +309,46 @@ def test_a_run_on_a_synthetic_pack_uses_stored_states_and_naive_fits(tmp_path, m
     row = res["users"][uids[0]]
     assert set(row) == set(F.METHODS) and row["H3"]["f1_strict"] == 1.0 and row["KM3"]["f1_strict"] == 1.0 and row["QDA"]["f1_strict"] == 1.0
     assert row["H4"]["f1_strict"] < 1.0 and row["H4"]["n_labels"] == 4      # H4 is read from the K = 4 fit
+
+
+# ---- opa's transition definition (Part 3a)
+def test_opa_transitions_count_a_change_only_when_the_new_label_holds_three_observed_days():
+    lab = np.array([0, 0, 0, 1, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0])
+    assert F.opa_transitions(lab, np.ones(len(lab), dtype=bool)) == [6, 11]      # the 1 at day 3 and the 2s at days 9-10 do not hold; a return to the confirmed label is no transition
+    assert F.opa_transitions(lab, np.ones(len(lab), dtype=bool), hold=1) == [3, 4, 6, 9, 11]
+
+
+def test_opa_transitions_run_on_observed_days_only():
+    lab = np.array([0, 0, 0, 1, 9, 1, 1, 0])
+    present = np.array([1, 1, 1, 1, 0, 1, 1, 1], dtype=bool)                          # day 4 is absent: 1 holds on observed days 3, 5, 6
+    assert F.opa_transitions(lab, present) == [3]
+
+
+def test_opa_transitions_do_not_count_the_first_label_and_wait_for_it_to_hold():
+    assert F.opa_transitions(np.array([2, 1, 1, 1, 0, 0, 0]), np.ones(7, dtype=bool)) == [4]
+
+
+def test_opa_scores_match_one_to_one_within_three_days():
+    reg = np.array([0] * 10 + [1] * 10 + [2] * 10)
+    pred = np.array([0] * 13 + [1] * 10 + [2] * 7)                                       # both transitions 3 days late: matched
+    s = F.opa_transition_scores(pred, reg, np.ones(30, dtype=bool))
+    assert (s["n_pred"], s["n_planted"], s["matched"], s["precision"], s["recall"], s["false_per_100"]) == (2, 2, 2, 1.0, 1.0, 0.0)
+    late = np.array([0] * 14 + [1] * 10 + [2] * 6)                                       # 4 days late: not matched
+    s = F.opa_transition_scores(late, reg, np.ones(30, dtype=bool))
+    assert s["matched"] == 0 and s["false_per_100"] == pytest.approx(2 / 30 * 100)
+
+
+def test_opa_matching_is_one_to_one_not_many_to_one():
+    reg = np.array([0] * 10 + [1] * 20)
+    pred = np.array([0] * 9 + [1] * 3 + [2] * 3 + [1] * 15)                              # two predicted transitions (days 9 and 12) near one planted (day 10)
+    s = F.opa_transition_scores(pred, reg, np.ones(30, dtype=bool))
+    assert (s["n_pred"], s["n_planted"], s["matched"]) == (3, 1, 1) and s["precision"] == pytest.approx(1 / 3)
+
+
+def test_opa_scores_are_undefined_without_predictions_and_in_the_method_scores():
+    reg = np.array([0] * 10 + [1] * 10)
+    s = F.opa_transition_scores(np.zeros(20, dtype=int), reg, np.ones(20, dtype=bool))
+    assert s["precision"] != s["precision"] and s["recall"] == 0.0
+    m = F.score_method(reg, reg, np.ones(20, dtype=bool))
+    assert (m["op_p"], m["op_r"], m["op_f"]) == (1.0, 1.0, 0.0)
+    assert (F.OPA_HOLD, F.OPA_TOL) == (3, 3)

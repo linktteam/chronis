@@ -104,7 +104,7 @@ def make_data(job: dict) -> dict:
 
 # ------------------------------------------------------------------------------------------------- one fit
 def fit_one_k(X_train: np.ndarray, X_all: np.ndarray, t_train: int, day_missing: np.ndarray, K: int, user: int, n_init: int = N_INIT, n_iter: int = N_ITER, bypass: bool = False,
-              max_duration: int = MAX_DURATION) -> dict:
+              max_duration: int = MAX_DURATION, with_states: bool = False) -> dict:
     """Production restart loop for one K, then the scores. `ok` False = no restart converged (production gives that candidate BIC = inf and skips it). n_init, n_iter, bypass: production values by default; a test passes small ones."""
     import dual_lib as D
     from backbone.hssm.fitting import fit_with_random_restarts
@@ -127,6 +127,10 @@ def fit_one_k(X_train: np.ndarray, X_all: np.ndarray, t_train: int, day_missing:
     rec.update(ok=True, bic=float(model.bic(n_observations=n_obs)), ll=float(model.log_likelihood_), n_params=int(model.n_params()), n_obs=int(n_obs), n_cells=int((~np.isnan(X_train)).sum()),
                n_converged=n_conv, min_eff=float(cr["min_effective_days"]), collapsed=bool(cr["collapsed"]), n_var_floor=int(cr["n_variance_at_floor"]), min_sep=float(sep), heldout=held,
                n_test_days=int(n_days), heldout_finite=bool(finite), eff=[float(x) for x in cr["effective_days"]], seconds=round(time.time() - t0, 2))
+    if with_states:                                                   # Part 3a: the per-day state of the training rows (posterior argmax), read after every stored number
+        post, _, _ = model._forward_backward(X_train)
+        rec["states"] = [int(x) for x in np.argmax(post, axis=1)]
+        rec["dwell_mean"] = [float(x) for x in np.exp(np.asarray(model.dur_mu) + np.asarray(model.dur_sigma) ** 2 / 2)]
     return rec
 
 
@@ -140,14 +144,23 @@ def fit_job(job: dict) -> dict:
             warnings.simplefilter("ignore")
             d = make_data(job)
             X, t_train = d["X"], d["t_train"]
+            tf = job.get("tf")                                             # Part 3a: "DW" = the label-free prototype DW1, estimated on the training rows only
+            if tf == "DW":
+                from f5_dw import diff_whiten
+                X = diff_whiten(X, fit_rows=np.arange(len(X)) < t_train)[0]
+            elif tf is not None:
+                raise ValueError(f"unknown transform {tf!r}")
+            new = "tf" in job or job.get("states")                          # Part 3a jobs store states and the planted labels of the training rows
             dmax = int(ARMS[job["arm"]]["dmax"])
-            per_k = {str(K): fit_one_k(X[:t_train], X, t_train, d["day_missing"], K, int(job["user"]), max_duration=dmax) for K in K_RANGE}
+            per_k = {str(K): fit_one_k(X[:t_train], X, t_train, d["day_missing"], K, int(job["user"]), max_duration=dmax, with_states=bool(new)) for K in K_RANGE}
             single = None
             if not ARMS[job["arm"]]["nan_native"]:
                 lp1 = D.gaussian_increments(X[:t_train], X[t_train:])
                 keep = ~d["day_missing"][t_train:]
                 single = float(np.nanmean(lp1[keep])) if keep.any() else None
         rec.update(ok=True, per_k=per_k, single_gaussian=single, sep=d["sep"])
+        if new:
+            rec["labels_train"] = [int(x) for x in np.asarray(d["labels"])[:t_train]]
     except Exception as exc:
         rec.update(error=f"{type(exc).__name__}: {exc}"[:200])
     rec["seconds"] = round(time.time() - t0, 2)
@@ -155,9 +168,15 @@ def fit_job(job: dict) -> dict:
 
 
 def jobs_for_cell(cell: str) -> list:
-    planted, t_train, arm = cell.split(":")
+    """cell = planted:t_train:arm[:tf]; tf "DW" (Part 3a) adds the DW1 transform; tf "S" = baseline that stores states (new Part 3a baseline cells)."""
+    parts = cell.split(":")
+    planted, t_train, arm = parts[:3]
     assert arm in ARMS, arm
-    return [dict(user=u, stratum=s, planted_k=int(planted), t_train=int(t_train), arm=arm, n_init=N_INIT, n_iter=N_ITER) for s, us in USERS.items() for u in us]
+    extra = {}
+    if len(parts) == 4:
+        extra = {"tf": "DW"} if parts[3] == "DW" else {"states": True} if parts[3] == "S" else None
+        assert extra is not None, parts[3]
+    return [dict(user=u, stratum=s, planted_k=int(planted), t_train=int(t_train), arm=arm, n_init=N_INIT, n_iter=N_ITER, **extra) for s, us in USERS.items() for u in us]
 
 
 def job_key(job: dict) -> str:

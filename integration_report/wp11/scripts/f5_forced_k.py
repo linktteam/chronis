@@ -98,6 +98,43 @@ def transition_stats(pred, reg, present, tol: int) -> dict:
                 recall=(hit_planted / len(pl) if pl else float("nan")), false_per_100=(len(pr) - true_pred) / n_present * 100.0)
 
 
+# ---------------------------------------------------------------- opa's transition definition (Part 3a; my implementation of the owner's description, the judge's code is not available)
+OPA_HOLD, OPA_TOL = 3, 3
+
+
+def opa_transitions(labels, present, hold: int = OPA_HOLD) -> list:
+    """Days (row indices) of counted transitions on the sequence of observed days: a label that differs from the current confirmed label and holds for at least
+    `hold` consecutive observed days is counted at its first day and becomes the confirmed label; the first label is confirmed (not counted) once it holds."""
+    lab = np.asarray(labels)
+    days = np.where(np.asarray(present, dtype=bool))[0]
+    seq = lab[days]
+    out, confirmed, i = [], None, 0
+    while i < len(seq):
+        j = i
+        while j + 1 < len(seq) and seq[j + 1] == seq[i]:
+            j += 1
+        if j - i + 1 >= hold and seq[i] != confirmed:
+            if confirmed is not None:
+                out.append(int(days[i]))
+            confirmed = seq[i]
+        i = j + 1
+    return out
+
+
+def opa_transition_scores(pred, reg, present, tol: int = OPA_TOL, hold: int = OPA_HOLD) -> dict:
+    """Predicted and planted transitions (opa_transitions) matched one-to-one within `tol` days by maximum matching (Hungarian on the day difference)."""
+    tp, tr = opa_transitions(pred, present, hold), opa_transitions(reg, present, hold)
+    matched = 0
+    if tp and tr:
+        D = np.abs(np.subtract.outer(np.asarray(tp), np.asarray(tr))).astype(float)
+        cost = np.where(D <= tol, 0.0, 1.0)
+        rows, cols = linear_sum_assignment(cost)
+        matched = int(sum(1 for i, j in zip(rows, cols) if D[i, j] <= tol))
+    n_obs = int(np.asarray(present, dtype=bool).sum())
+    return dict(n_pred=len(tp), n_planted=len(tr), matched=matched, precision=(matched / len(tp) if tp else float("nan")),
+                recall=(matched / len(tr) if tr else float("nan")), false_per_100=(len(tp) - matched) / n_obs * 100.0)
+
+
 # ---------------------------------------------------------------- the methods
 def naive_labels(X, present, method: str):
     """k-means or GMM (diag or full) on the present rows, no temporal model. method like KM3, GD4, GF3. Absent rows get -1."""
@@ -141,7 +178,13 @@ def score_method(pred_full, reg, present) -> dict:
         ts = transition_stats(np.asarray(pred_full), np.asarray(reg), present, tol)
         out["tp_" + tag], out["tr_" + tag], out["tf_" + tag] = ts["precision"], ts["recall"], ts["false_per_100"]
         out["n_pred_trans"], out["n_planted_trans"] = ts["n_pred"], ts["n_planted"]
+    out.update(_opa_fields(pred_full, reg, present))
     return out
+
+
+def _opa_fields(pred_full, reg, present) -> dict:
+    o = opa_transition_scores(np.asarray(pred_full), np.asarray(reg), present)
+    return dict(op_p=o["precision"], op_r=o["recall"], op_f=o["false_per_100"], op_n_pred=o["n_pred"], op_n_planted=o["n_planted"])
 
 
 def score_oracle(pred_full, reg, present) -> dict:
@@ -153,6 +196,7 @@ def score_oracle(pred_full, reg, present) -> dict:
         ts = transition_stats(np.asarray(pred_full), np.asarray(reg), present, tol)
         out["tp_" + tag], out["tr_" + tag], out["tf_" + tag] = ts["precision"], ts["recall"], ts["false_per_100"]
         out["n_pred_trans"], out["n_planted_trans"] = ts["n_pred"], ts["n_planted"]
+    out.update(_opa_fields(pred_full, reg, present))
     return out
 
 
@@ -275,6 +319,15 @@ def report(res: dict) -> str:
         L.append(f"R-C        : ceiling {s['RC'][0]} median {s['RC'][1]:.3f}, H3 median {s['RC'][2]:.3f}, gap {s['RC'][1] - s['RC'][2]:+.3f} -> {s['RC'][3]}")
         L.append(f"R-D        : H3Q minus H3 mean {s['RD'][0]:+.3f} (95% bootstrap {s['RD'][1]:+.3f} to {s['RD'][2]:+.3f}; better in {s['RD'][4]}, worse in {s['RD'][5]}) -> {s['RD'][3]}")
         L.append("")
+    L.append("=== transitions on opa's definition as described by the owner (Part 3a: hold >= 3 observed days, one-to-one within 3 days; my implementation) ===")
+    L.append("tier | method | precision med | recall med | false per 100 observed days med | predicted med | planted med")
+    for tier in ("easy", "hard"):
+        for m in METHODS:
+            if "op_p" not in U[T[tier][0]][m]:
+                continue
+            g = lambda k: _med([U[u][m][k] for u in T[tier]])  # noqa: E731
+            L.append(f"{tier} | {m:4s} | {g('op_p'):.2f} | {g('op_r'):.2f} | {g('op_f'):.1f} | {g('op_n_pred'):.0f} | {g('op_n_planted'):.0f}")
+    L.append("")
     easy_h4 = {mode: _mean([U[u]["H4"]["f1_" + mode] for u in T["easy"]]) for mode in ("strict", "lenient")}
     hard_h4 = {mode: _mean([U[u]["H4"]["f1_" + mode] for u in T["hard"]]) for mode in ("strict", "lenient")}
     ro = {mode: reading_opa(easy_h4[mode], hard_h4[mode]) for mode in ("strict", "lenient")}
