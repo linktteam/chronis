@@ -1,0 +1,28 @@
+WP11 F5 pack: descriptive diagnostics D1 (criteria Part 2): within planted-run residuals, no fit. Development users only; no acceptance result.
+runs = maximal runs of one planted regime of at least 12 days; trend = share of (run, feature) with |t of the slope| > 3.0; weekly = share of features with ANOVA over weekdays p < 0.01; lag1 = median over features;
+skew/kurt = share of features with |skewness| > 0.5 / |excess kurtosis| > 1.0; corr = share of the 66 pairs with |r| > 0.7; pc1 = first principal component's share of the residual variance (1/12 = 0.083 if independent)
+
+user | n_runs | n_run_days | trend_share | weekly_share | lag1_median | skew_share | kurt_share | corr_pairs_share | pc1_share | median_abs_corr
+easy/kolkata/seed001 | 8 | 146 | 0.000 | 0.000 | -0.088 | 0.083 | 0.083 | 0.258 | 0.500 | 0.246
+easy/kolkata/seed002 | 8 | 149 | 0.000 | 0.000 | 0.010 | 0.083 | 0.250 | 0.288 | 0.505 | 0.268
+easy/kolkata/seed003 | 9 | 150 | 0.028 | 0.000 | -0.083 | 0.000 | 0.083 | 0.258 | 0.477 | 0.207
+easy/kolkata/seed004 | 8 | 149 | 0.021 | 0.000 | -0.097 | 0.000 | 0.000 | 0.273 | 0.473 | 0.119
+easy/kolkata/seed005 | 8 | 142 | 0.000 | 0.000 | -0.076 | 0.000 | 0.167 | 0.273 | 0.485 | 0.190
+easy/kolkata/seed006 | 9 | 150 | 0.028 | 0.000 | -0.070 | 0.083 | 0.000 | 0.258 | 0.473 | 0.170
+easy/kolkata/seed007 | 9 | 150 | 0.000 | 0.000 | -0.104 | 0.000 | 0.000 | 0.258 | 0.481 | 0.207
+easy/kolkata/seed008 | 8 | 146 | 0.042 | 0.000 | 0.014 | 0.167 | 0.167 | 0.273 | 0.473 | 0.173
+easy/kolkata/seed009 | 8 | 150 | 0.010 | 0.000 | -0.031 | 0.000 | 0.167 | 0.273 | 0.476 | 0.201
+easy/kolkata/seed010 | 8 | 145 | 0.010 | 0.000 | -0.032 | 0.000 | 0.083 | 0.273 | 0.469 | 0.168
+hard/kolkata/seed001 | 6 | 149 | 0.000 | 0.000 | -0.049 | 0.000 | 0.000 | 0.273 | 0.462 | 0.173
+hard/kolkata/seed002 | 5 | 150 | 0.017 | 0.000 | 0.122 | 0.000 | 0.000 | 0.273 | 0.487 | 0.183
+hard/kolkata/seed003 | 6 | 150 | 0.056 | 0.000 | 0.021 | 0.000 | 0.000 | 0.273 | 0.461 | 0.169
+hard/kolkata/seed004 | 6 | 150 | 0.000 | 0.000 | -0.168 | 0.083 | 0.000 | 0.273 | 0.492 | 0.178
+hard/kolkata/seed005 | 6 | 144 | 0.000 | 0.000 | -0.032 | 0.083 | 0.000 | 0.273 | 0.499 | 0.188
+hard/kolkata/seed006 | 6 | 144 | 0.000 | 0.000 | -0.009 | 0.000 | 0.000 | 0.273 | 0.501 | 0.160
+hard/kolkata/seed007 | 7 | 150 | 0.000 | 0.000 | -0.102 | 0.083 | 0.000 | 0.273 | 0.477 | 0.228
+hard/kolkata/seed008 | 6 | 150 | 0.000 | 0.000 | -0.077 | 0.000 | 0.000 | 0.273 | 0.477 | 0.163
+hard/kolkata/seed009 | 5 | 138 | 0.033 | 0.000 | 0.014 | 0.000 | 0.083 | 0.273 | 0.484 | 0.221
+hard/kolkata/seed010 | 6 | 150 | 0.000 | 0.000 | -0.086 | 0.000 | 0.000 | 0.273 | 0.482 | 0.167
+MEDIAN over easy (10 users) | 8.000 | 149.000 | 0.010 | 0.000 | -0.073 | 0.000 | 0.083 | 0.273 | 0.476 | 0.195
+MEDIAN over hard (10 users) | 6.000 | 150.000 | 0.000 | 0.000 | -0.041 | 0.000 | 0.000 | 0.273 | 0.483 | 0.175
+MEDIAN over all (20 users) | 7.500 | 149.500 | 0.000 | 0.000 | -0.060 | 0.000 | 0.000 | 0.273 | 0.479 | 0.180

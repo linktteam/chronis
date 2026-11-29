@@ -1,7 +1,9 @@
 """WP11 F5 on the 20-user golden development pack (`golden_dev_seeds_1_10_for_soa.zip`: easy and hard x Kolkata x development seeds 1..10, gate-level). Criteria: tests/PREDECLARED_CRITERIA_WP11.md Part 2 (committed before any fit here).
 Study use only; nothing in `backbone/` is changed. DIAGNOSIS ONLY: no number from this script is an acceptance result.
 
-  run       PYTHONPATH=. python f5_pack.py run PACK_ROOT OUT.jsonl [--mode FULL|SPLIT|BOTH] [--users easy/kolkata/seed001 ...] [--workers 2]
+  run       PYTHONPATH=. python f5_pack.py run PACK_ROOT OUT.jsonl [--mode FULL|SPLIT|BOTH] [--arm N|Q|R] [--users easy/kolkata/seed001 ...] [--workers 2]
+            arms (criteria Part 2b, FULL only): N = the pack's matrix; Q = rotated onto the principal axes of the pooled within-planted-run residual covariance and scaled to unit variance; R = the greedy subset of features
+            whose within-run residual correlations with the kept ones are at most 0.5 in absolute value (the planted labels of the development users are used: diagnosis, not a method)
   identity  PYTHONPATH=. python f5_pack.py identity PACK_ROOT FITS.jsonl OUT.json     (calls `fit_hssm` exactly as fit.json `engine_call` on four users and compares with the per-K records)
   describe  PYTHONPATH=. python f5_pack.py describe PACK_ROOT OUT.txt                  (criteria D1: descriptive diagnostics on the data against the planted regimes; no fit)
   analyze   PYTHONPATH=. python f5_pack.py analyze PACK_ROOT FITS.jsonl OUT.txt        (criteria R1, R2, R3)
@@ -42,6 +44,10 @@ IDENTITY_USERS = ("easy/kolkata/seed001", "easy/kolkata/seed002", "hard/kolkata/
 MIN_RUN = 12                                              # D1: planted runs shorter than this are not used
 SLOPE_T, ANOVA_P, SKEW_ABS, KURT_ABS, CORR_ABS = 3.0, 0.01, 0.5, 1.0, 0.7                      # D1 descriptive thresholds (criteria Part 2)
 EXACT = 1e-9                                              # "identical" in R1: relative difference at most this
+ARMS = ("N", "Q", "R")
+INDEP_R = 0.5                                             # arm R: a feature is kept when |r| with every kept feature is at most this (criteria Part 2b)
+EIG_FLOOR = 1e-10                                         # arm Q: eigenvalues are floored at this times the largest
+DMAX = 45                                                 # (c): a planted run longer than this would be truncated by the duration model
 
 
 # ------------------------------------------------------------------------------------------------- the pack
@@ -100,7 +106,11 @@ def fit_job(job: dict) -> dict:
         with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             warnings.simplefilter("ignore")
             u = load_user(job["root"], job["user"])
-            X, ts, dm = u["X"], u["ts"], u["day_missing"]
+            arm = job.get("arm", "N")
+            if arm != "N" and job["mode"] != "FULL":
+                raise ValueError("the arms Q and R are FULL fits only")
+            X, kept = apply_arm(arm, u["X"], u["regimes"])
+            ts, dm = u["ts"], u["day_missing"]
             n_init, n_iter, bypass = int(job.get("n_init", N_INIT)), int(job.get("n_iter", N_ITER)), bool(job.get("bypass", False))
             if job["mode"] == "FULL":
                 per_k = {str(K): fit_pack_k(X, X, len(X), dm, ts, K, n_init, n_iter, bypass=bypass, heldout=False) for K in K_RANGE}
@@ -108,7 +118,7 @@ def fit_job(job: dict) -> dict:
                 per_k = {str(K): fit_pack_k(X[:N_TRAIN], X, N_TRAIN, dm, ts[:N_TRAIN], K, n_init, n_iter, bypass=bypass) for K in K_RANGE}
             else:
                 raise ValueError(job["mode"])
-        rec.update(ok=True, per_k=per_k, planted_k=u["planted_k"], n_rows=int(len(X)), n_present=int((~dm).sum()))
+        rec.update(ok=True, per_k=per_k, planted_k=u["planted_k"], n_rows=int(len(X)), n_present=int((~dm).sum()), arm=arm, n_features=int(X.shape[1]), kept=kept)
     except Exception as exc:
         rec.update(error=f"{type(exc).__name__}: {exc}"[:200])
     rec["seconds"] = round(time.time() - t0, 2)
@@ -139,18 +149,84 @@ def run_jobs(jobs: list, out_path: str, workers: int = 2) -> None:
             fh.flush()
             os.fsync(fh.fileno())
             j = rec["job"]
-            print(i, "/", len(todo), j["user"], j["mode"], "ok" if rec["ok"] else rec.get("error"), rec["seconds"], "s", f"{time.time() - t0:.0f}s elapsed", flush=True)
+            print(i, "/", len(todo), j["user"], j["mode"], j.get("arm", "N"), "ok" if rec["ok"] else rec.get("error"), rec["seconds"], "s", f"{time.time() - t0:.0f}s elapsed", flush=True)
 
 
-def make_jobs(root: str, modes: tuple, users=USERS) -> list:
-    return [dict(user=u, mode=m, root=str(root), n_init=N_INIT, n_iter=N_ITER) for m in modes for u in users]
+def make_jobs(root: str, modes: tuple, users=USERS, arm: str = "N") -> list:
+    """The `arm` key is present only for an arm other than N, so the keys of the baseline jobs are the same as before the arms existed."""
+    return [dict(user=u, mode=m, root=str(root), n_init=N_INIT, n_iter=N_ITER, **({} if arm == "N" else {"arm": arm})) for m in modes for u in users]
+
+
+# ------------------------------------------------------------------------------------------------- the step-3 arms (criteria Part 2b)
+def pooled_within_cov(X: np.ndarray, regimes: np.ndarray, min_len: int = MIN_RUN) -> tuple:
+    """Pooled within-run residual covariance (runs of at least `min_len` days of one planted regime, rows with every feature present, the run mean removed, degrees of freedom = rows - runs) and the degrees of freedom."""
+    F = X.shape[1]
+    ss = np.zeros((F, F))
+    n = n_runs = 0
+    for a, b in planted_runs(regimes, min_len):
+        seg = X[a:b]
+        ok = np.isfinite(seg).all(axis=1)
+        if ok.sum() < 2:
+            continue
+        r = seg[ok] - seg[ok].mean(axis=0)
+        ss += r.T @ r
+        n += int(ok.sum())
+        n_runs += 1
+    dof = n - n_runs
+    if dof < F + 1:
+        raise ValueError(f"only {dof} within-run degrees of freedom for {F} features")
+    return ss / dof, dof
+
+
+def whiten_within_runs(X: np.ndarray, regimes: np.ndarray) -> np.ndarray:
+    """Arm Q: X rotated onto the principal axes of the pooled within-run covariance and each axis scaled to unit within-run variance (eigenvalues floored at EIG_FLOOR times the largest); a whole-day NaN row stays NaN."""
+    partial = np.isnan(X).any(axis=1) & ~np.isnan(X).all(axis=1)
+    if partial.any():
+        raise ValueError("rows with some but not all features missing are not supported by arm Q")
+    C, _ = pooled_within_cov(X, regimes)
+    lam, V = np.linalg.eigh(C)
+    lam = np.maximum(lam, EIG_FLOOR * lam.max())
+    return X @ (V / np.sqrt(lam))
+
+
+def independent_subset(X: np.ndarray, regimes: np.ndarray, r_max: float = INDEP_R) -> list:
+    """Arm R: indices of the features kept in file order: a feature is kept only when its within-run residual correlation with every already kept feature is at most `r_max` in absolute value."""
+    C, _ = pooled_within_cov(X, regimes)
+    sd = np.sqrt(np.diag(C))
+    corr = C / np.outer(sd, sd)
+    kept: list = []
+    for f in range(X.shape[1]):
+        if all(abs(corr[f, g]) <= r_max for g in kept):
+            kept.append(f)
+    return kept
+
+
+def apply_arm(arm: str, X: np.ndarray, regimes: np.ndarray) -> tuple:
+    """(the matrix the arm fits, the kept feature indices or None)."""
+    if arm == "N":
+        return X, None
+    if arm == "Q":
+        return whiten_within_runs(X, regimes), None
+    if arm == "R":
+        kept = independent_subset(X, regimes)
+        return X[:, kept], kept
+    raise ValueError(f"unknown arm {arm!r}")
+
+
+def longest_run(regimes: np.ndarray) -> int:
+    """Length of the longest run of one planted regime."""
+    best = run = 0
+    for i in range(len(regimes)):
+        run = run + 1 if i > 0 and regimes[i] == regimes[i - 1] else 1
+        best = max(best, run)
+    return best
 
 
 # ------------------------------------------------------------------------------------------------- R1 identity with the public entry point
 def identity_check(root: str, fits_path: str) -> dict:
     """`fit_hssm` called exactly as the pack's `engine_call` on IDENTITY_USERS; K, `bic_by_k` and `loglik_by_k` must equal my FULL per-K values for K = 2, 3, 4 (exactly)."""
     from backbone.hssm.fitting import fit_hssm
-    recs = {r["job"]["user"]: r for r in load_records(fits_path) if r.get("ok") and r["job"]["mode"] == "FULL"}
+    recs = {r["job"]["user"]: r for r in load_records(fits_path) if r.get("ok") and r["job"]["mode"] == "FULL" and r["job"].get("arm", "N") == "N"}
     out = {}
     for uid in IDENTITY_USERS:
         u = load_user(root, uid)
@@ -294,10 +370,79 @@ def rel_diff(a: float, b: float) -> float:
     return abs(a - b) / max(abs(b), 1e-300)
 
 
+def redundancy_reading(n_removed: int, n_p: int) -> str:
+    """Criteria Part 2b (b2): of the n_p users that are P in the baseline, n_removed select a K at most the planted K with the arm. CAUSE when at least two thirds, REFUTED when at most one third, otherwise INCONCLUSIVE; UNTESTED without P users."""
+    if n_p <= 0:
+        return "UNTESTED"
+    if 3 * n_removed >= 2 * n_p:
+        return "CAUSE"
+    if 3 * n_removed <= n_p:
+        return "REFUTED"
+    return "INCONCLUSIVE"
+
+
+def penalty_reading_pack(p_recs: list) -> dict:
+    """Criteria Part 2b (d) on the baseline FULL fits of the P users (records with `per_k` and `planted_k`): SUPPORTED as a remedy when `bic_cells` or `bic_legacy` leaves at most one third of them selecting above the planted K
+    on {2..6}; REFUTED when the median smallest penalty multiplier that makes the BIC selection equal to the planted K exceeds 4 (none = infinite); otherwise INCONCLUSIVE; UNTESTED without P users."""
+    n = len(p_recs)
+    if n == 0:
+        return dict(reading="UNTESTED", n_p=0)
+    over = {c: sum(1 for r in p_recs if (S.select_offline(r["per_k"], K_RANGE, c) or 0) > r["planted_k"]) for c in ("bic", "bic_cells", "bic_legacy", "aic")}
+    needed = sorted(math.inf if m is None else m for m in (S.multiplier_needed(r["per_k"], r["planted_k"], exact=True) for r in p_recs))
+    med = needed[n // 2] if n % 2 else (needed[n // 2 - 1] + needed[n // 2]) / 2.0
+    if min(3 * over["bic_cells"], 3 * over["bic_legacy"]) <= n:
+        reading = "SUPPORTED"
+    elif med > 4.0:
+        reading = "REFUTED"
+    else:
+        reading = "INCONCLUSIVE"
+    return dict(reading=reading, n_p=n, over=over, multipliers=needed, median_multiplier=med)
+
+
+def arm_section(root: str, full: dict, recs: list) -> list:
+    """The step-3 readings on the pack (criteria Part 2b): absence rules from D1, arms Q and R, the Dmax fact, the offline penalty reading."""
+    out = ["", "=== step 3 on the pack (criteria Part 2b) ==="]
+    users = [u for u in USERS if u in full]
+    p_users = [u for u in users if S.pattern_p(full[u]["per_k"])]
+    out.append(f"baseline P users (BIC falls 2 > 3 > 4 and K = 4 is selected on {{2,3,4}}): {len(p_users)} of {len(users)}")
+    d1 = [describe_user(load_user(root, u)["X"], load_user(root, u)["regimes"], load_user(root, u)["dates"]) for u in users]
+    med = lambda k: statistics.median(r[k] for r in d1)          # noqa: E731
+    out.append(f"(a) trend / weekly cycle: median trend share {med('trend_share'):.3f}, weekly share {med('weekly_share'):.3f} -> "
+               + ("ABSENT, explanation (a) REFUTED on the pack by absence (no arm)" if med("trend_share") <= 0.10 and med("weekly_share") <= 0.10 else "PRESENT (an arm would be needed; not run)"))
+    out.append(f"(b1) non-Gaussian marginals: median skewness share {med('skew_share'):.3f}, excess-kurtosis share {med('kurt_share'):.3f} -> "
+               + ("ABSENT, REFUTED on the pack by absence (no arm)" if med("skew_share") <= 0.10 and med("kurt_share") <= 0.10 else "PRESENT (an arm would be needed; not run)"))
+    longest = {u: longest_run(load_user(root, u)["regimes"]) for u in users}
+    out.append(f"(c) Dmax truncation: longest planted run per user {sorted(longest.values())} (Dmax {DMAX}) -> "
+               + ("REFUTED (no planted run is longer than Dmax)" if max(longest.values()) <= DMAX else "NOT refuted (a planted run is longer than Dmax)") + "; a minimum-dwell effect is UNTESTED by refit (see R3 for whether the extra state is a contiguous piece)")
+    for arm, name in (("Q", "decorrelated (within-run principal axes, unit variance)"), ("R", "independent subset (|r| <= 0.5 with the kept features)")):
+        ar = {r["job"]["user"]: r for r in recs if r.get("ok") and r["job"].get("arm", "N") == arm and r["job"]["mode"] == "FULL"}
+        if not ar:
+            out.append(f"(b2) arm {arm} {name}: NOT RUN")
+            continue
+        have = [u for u in p_users if u in ar]
+        removed = [u for u in have if (S.select_offline(ar[u]["per_k"], K_RANGE) or 99) <= ar[u]["planted_k"]]
+        exact = [u for u in have if S.select_offline(ar[u]["per_k"], K_RANGE) == ar[u]["planted_k"]]
+        sel_old = [S.select_offline(ar[u]["per_k"], OLD_RANGE) for u in sorted(ar)]
+        sel_new = [S.select_offline(ar[u]["per_k"], K_RANGE) for u in sorted(ar)]
+        nf = sorted({ar[u].get("n_features") for u in ar})
+        out.append(f"(b2) arm {arm} {name}: {len(ar)} users with a record ({len(have)} of the {len(p_users)} baseline P users); features {nf}; selected K on {{2,3,4}} "
+                   f"{ {k: sel_old.count(k) for k in sorted(set(sel_old), key=str)} }, on {{2..6}} { {k: sel_new.count(k) for k in sorted(set(sel_new), key=str)} }; at most the planted K in {len(removed)} of {len(have)} P users, exactly the planted K in {len(exact)}"
+                   f" -> {redundancy_reading(len(removed), len(have))}")
+        for u in sorted(ar):
+            pk = ar[u]["per_k"]
+            out.append(f"     {u} | BIC " + " ".join(f"{pk[str(k)]['bic']:.0f}" if pk[str(k)].get("ok") else "none" for k in K_RANGE) + f" | selected {S.select_offline(pk, OLD_RANGE)} / {S.select_offline(pk, K_RANGE)}"
+                       + (f" | kept {ar[u]['kept']}" if ar[u].get("kept") is not None else ""))
+    pr = penalty_reading_pack([dict(per_k=full[u]["per_k"], planted_k=full[u]["planted_k"]) for u in p_users])
+    out.append(f"(d) penalty, offline on the baseline fits of the {pr['n_p']} P users: users still above the planted K on {{2..6}} by criterion {pr.get('over')}; smallest multiplier making the selection equal to the planted K, sorted {pr.get('multipliers')},"
+               f" median {pr.get('median_multiplier')} -> {pr['reading']} (cost side not measurable on the pack; a full-covariance count is UNTESTED as written)")
+    return out
+
+
 def analyze(root: str, recs: list) -> str:
     lines = ["WP11 F5 pack ANALYSIS (criteria Part 2: R1, R2, R3). 20 development users (easy and hard x Kolkata x seeds 1..10), gate-level; production restart loop, opa's engine settings; diagnosis only, no acceptance result.", ""]
-    full = {r["job"]["user"]: r for r in recs if r.get("ok") and r["job"]["mode"] == "FULL"}
-    split = {r["job"]["user"]: r for r in recs if r.get("ok") and r["job"]["mode"] == "SPLIT"}
+    base = [r for r in recs if r["job"].get("arm", "N") == "N"]
+    full = {r["job"]["user"]: r for r in base if r.get("ok") and r["job"]["mode"] == "FULL"}
+    split = {r["job"]["user"]: r for r in base if r.get("ok") and r["job"]["mode"] == "SPLIT"}
     P = lines.append
     users = [u for u in USERS if u in full]
     # ---- R1 reproduction
@@ -382,6 +527,8 @@ def analyze(root: str, recs: list) -> str:
         extra = (f"planted regime {rep['split_planted']} split into pieces, larger piece {rep['larger_piece_share']:.0%} of its days, smaller piece {rep['smaller_piece_days']} days, at most {rep['max_runs_per_segment']} run(s) per planted segment"
                  if "split_planted" in rep else "no planted regime is the majority of two fitted states")
         P(f"  {uid}: minimum purity {rep['purity_min']:.2f}; {extra}; effective days per fitted state {[round(x, 1) for x in r4['eff']]}; table (rows planted, columns fitted) {rep['table']}")
+    if users:
+        lines.extend(arm_section(root, full, recs))
     return "\n".join(lines) + "\n"
 
 
@@ -389,16 +536,20 @@ def main(argv: list) -> int:
     if len(argv) >= 4 and argv[1] == "run":
         root, out = argv[2], argv[3]
         args = argv[4:]
-        workers, mode, users = 2, "BOTH", USERS
+        workers, mode, users, arm = 2, "BOTH", USERS, "N"
         if "--workers" in args:
             workers = int(args[args.index("--workers") + 1])
         if "--mode" in args:
             mode = args[args.index("--mode") + 1]
+        if "--arm" in args:
+            arm = args[args.index("--arm") + 1]
+            if arm not in ARMS:
+                raise SystemExit(f"unknown arm {arm!r}")
         if "--users" in args:
             i = args.index("--users")
             users = [a for a in args[i + 1:] if not a.startswith("--")]
         modes = ("FULL", "SPLIT") if mode == "BOTH" else (mode,)
-        run_jobs(make_jobs(root, modes, users), out, workers)
+        run_jobs(make_jobs(root, modes, users, arm), out, workers)
         return 0
     if len(argv) == 5 and argv[1] == "identity":
         res = identity_check(argv[2], argv[3])

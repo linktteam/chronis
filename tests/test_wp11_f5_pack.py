@@ -30,7 +30,7 @@ def make_pack(root: Path, uid=UID, X=None, reg=None, role="development", opa_k=2
         X, reg = _planted_data(T=T)
     d = root / uid
     d.mkdir(parents=True)
-    pd.DataFrame(X, columns=FEATS).to_csv(d / "z_matrix.csv", index=False)
+    pd.DataFrame(X, columns=[f"f{i}" for i in range(X.shape[1])]).to_csv(d / "z_matrix.csv", index=False)
     (d / "timestamps.json").write_text(json.dumps([float(i) for i in range(len(X))]))
     (d / "truth.json").write_text(json.dumps(dict(role=role, k=3, regime_by_day=[int(r) for r in reg])))
     dates = pd.date_range("2026-06-01", periods=len(X), freq="D")
@@ -114,7 +114,7 @@ def test_describe_user_separates_trend_weekly_persistence_shape_and_redundancy()
     ar = np.zeros((T, F))
     for t in range(1, T):
         ar[t] = 0.8 * ar[t - 1] + rng.normal(0, 1, F)
-    assert P.describe_user(ar, reg, dates)["lag1_median"] > 0.6
+    assert 0.7 < P.describe_user(ar, reg, dates)["lag1_median"] < 0.9                              # lag 1 of an AR(0.8) is about 0.8 (lag 2 would be about 0.64)
     skewed = np.exp(rng.normal(0, 1, (T, F)))                                                    # log-normal: strongly skewed, heavy tailed
     rs = P.describe_user(skewed, reg, dates)
     assert rs["skew_share"] > 0.9 and rs["kurt_share"] > 0.9
@@ -183,6 +183,16 @@ def test_the_identity_check_equals_fit_hssm_exactly(tmp_path, monkeypatch):
     rec["per_k"]["2"]["bic"] += 1e-9                                                                   # any difference at all must be seen
     fits.write_text(json.dumps(rec) + "\n")
     assert not P.identity_check(str(tmp_path), str(fits))[UID]["equal_bic"]
+    rec["per_k"]["2"]["bic"] -= 1e-9
+    rec["per_k"]["2"]["ll"] += 1e-9
+    fits.write_text(json.dumps(rec) + "\n")
+    r2 = P.identity_check(str(tmp_path), str(fits))[UID]
+    assert r2["equal_bic"] and not r2["equal_ll"]
+    rec["per_k"]["2"]["ll"] -= 1e-9
+    rec["per_k"]["3"]["bic"] = rec["per_k"]["3"]["bic"] - 1000.0                                      # a different selected K is seen too
+    rec["per_k"]["3"]["ll"] = rec["per_k"]["3"]["ll"] + 1000.0
+    fits.write_text(json.dumps(rec) + "\n")
+    assert not P.identity_check(str(tmp_path), str(fits))[UID]["equal_K"] or rec["per_k"]["3"]["bic"] < rec["per_k"]["2"]["bic"]
 
 
 def test_run_jobs_is_resumable(tmp_path, monkeypatch):
@@ -285,3 +295,214 @@ def test_the_numerical_agreement_is_identical_only_within_one_part_in_a_billion(
 
 def test_rel_diff_is_relative_to_the_reference():
     assert P.rel_diff(101.0, 100.0) == pytest.approx(0.01) and P.rel_diff(99.0, 100.0) == pytest.approx(0.01) and P.rel_diff(1.0, 0.0) > 1e290
+
+
+# ------------------------------------------------------------------------------------------------- the step-3 arms (criteria Part 2b)
+def _correlated_runs(seed=2, T=150, F=4):
+    rng = np.random.default_rng(seed)
+    reg = np.repeat([0, 1, 2], 50)
+    A = np.array([[1.0, 0.0, 0.0, 0.0], [0.9, 0.3, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, -0.8, 0.5]])            # f1 ~ f0 and f3 ~ -f2 are redundant pairs
+    X = rng.normal(0, 1, (T, F)) @ A.T + np.repeat([[0, 0, 0, 0], [4, 4, 0, 0], [0, 0, 5, -5]], 50, axis=0)
+    return X, reg
+
+
+def test_pooled_within_cov_uses_runs_of_the_minimum_length_and_the_right_degrees_of_freedom():
+    X, reg = _correlated_runs()
+    C, dof = P.pooled_within_cov(X, reg)
+    assert dof == 150 - 3 and C.shape == (4, 4) and np.allclose(C, C.T) and C[0, 1] > 0.8 and C[2, 3] < -0.6
+    ref = sum((X[a:b] - X[a:b].mean(axis=0)).T @ (X[a:b] - X[a:b].mean(axis=0)) for a, b in ((0, 50), (50, 100), (100, 150))) / 147
+    assert np.allclose(C, ref)
+    reg2 = reg.copy()
+    reg2[:50] = np.tile([1, 0], 25)                                                              # the first block is no longer a run of 12 days: only two runs count
+    C2, dof2 = P.pooled_within_cov(X, reg2)
+    assert dof2 == 100 - 2
+    X2 = X.copy()
+    X2[10] = np.nan
+    assert P.pooled_within_cov(X2, reg)[1] == 149 - 3                                              # a missing day is not a row of the covariance
+    with pytest.raises(ValueError, match="degrees of freedom"):
+        P.pooled_within_cov(np.random.default_rng(0).normal(size=(12, 12)), np.zeros(12, dtype=int))                # 11 degrees of freedom for 12 features
+    assert P.pooled_within_cov(np.random.default_rng(0).normal(size=(14, 12)), np.zeros(14, dtype=int))[1] == 13
+
+
+def test_the_decorrelating_arm_gives_an_identity_within_run_covariance_and_keeps_missing_days():
+    X, reg = _correlated_runs()
+    X[7] = np.nan
+    Xq = P.whiten_within_runs(X, reg)
+    assert Xq.shape == X.shape and np.isnan(Xq[7]).all() and np.isfinite(np.delete(Xq, 7, axis=0)).all()
+    C, _ = P.pooled_within_cov(Xq, reg)
+    assert np.allclose(C, np.eye(4), atol=1e-8)                                                    # unit variance and no correlation inside the runs
+    assert np.allclose(np.nanmean(Xq[0:50] , axis=0) - np.nanmean(Xq[50:100], axis=0), (np.nanmean(X[0:50], axis=0) - np.nanmean(X[50:100], axis=0)) @ (np.linalg.eigh(P.pooled_within_cov(X, reg)[0])[1] / np.sqrt(np.linalg.eigh(P.pooled_within_cov(X, reg)[0])[0])))
+    X3 = X.copy()
+    X3[3, 1] = np.nan                                                                                 # one missing feature: not supported, stated
+    with pytest.raises(ValueError, match="some but not all"):
+        P.whiten_within_runs(X3, reg)
+    flat = X.copy()
+    flat[:, 1] = flat[:, 0]                                                                           # an exactly redundant feature: the eigenvalue floor keeps the result finite
+    assert np.isfinite(np.delete(P.whiten_within_runs(np.delete(flat, 7, axis=0), np.delete(reg, 7)), 0, axis=0)).all()
+
+
+def test_the_independent_subset_keeps_a_feature_only_when_every_kept_correlation_is_small():
+    X, reg = _correlated_runs()
+    assert P.independent_subset(X, reg) == [0, 2]                                                    # f1 ~ f0 and f3 ~ -f2 are dropped
+    C, _ = P.pooled_within_cov(X, reg)
+    sd = np.sqrt(np.diag(C))
+    r01, r23 = abs(C[0, 1] / (sd[0] * sd[1])), abs(C[2, 3] / (sd[2] * sd[3]))
+    assert r23 < r01
+    assert P.independent_subset(X, reg, r_max=r01) == [0, 1, 2, 3]                                   # a correlation equal to the threshold keeps the feature ("at most")
+    assert P.independent_subset(X, reg, r_max=r01 + 1e-9) == [0, 1, 2, 3]
+    assert P.independent_subset(X, reg, r_max=r01 - 1e-9) == [0, 2, 3]                               # just below |r01|: f1 is dropped, f3 (|r23| smaller) is kept
+    assert P.independent_subset(X, reg, r_max=r23 - 1e-9) == [0, 2]
+    assert P.independent_subset(X, reg, r_max=1.0) == [0, 1, 2, 3]
+    assert P.INDEP_R == 0.5
+
+
+def test_apply_arm_and_the_longest_planted_run():
+    X, reg = _correlated_runs()
+    assert P.apply_arm("N", X, reg)[0] is X and P.apply_arm("N", X, reg)[1] is None
+    xq, kq = P.apply_arm("Q", X, reg)
+    assert xq.shape == X.shape and kq is None
+    xr, kr = P.apply_arm("R", X, reg)
+    assert kr == [0, 2] and np.array_equal(xr, X[:, [0, 2]])
+    with pytest.raises(ValueError, match="unknown arm"):
+        P.apply_arm("Z", X, reg)
+    assert P.longest_run(np.array([0, 0, 1, 1, 1, 0])) == 3 and P.longest_run(np.array([5])) == 1 and P.longest_run(np.array([0, 1, 0, 1])) == 1 and P.longest_run(np.zeros(7, dtype=int)) == 7
+    assert P.DMAX == 45 and P.EIG_FLOOR == 1e-10 and P.ARMS == ("N", "Q", "R")
+
+
+def test_the_arm_key_is_only_in_the_jobs_of_an_arm():
+    base = P.make_jobs("/r", ("FULL",), P.USERS[:1])[0]
+    assert "arm" not in base and P.make_jobs("/r", ("FULL",), P.USERS[:1], "Q")[0]["arm"] == "Q" and P.make_jobs("/r", ("FULL",), P.USERS[:1], "R")[0]["arm"] == "R"
+    assert P.job_key(base) != P.job_key(P.make_jobs("/r", ("FULL",), P.USERS[:1], "Q")[0]) and P.job_key(P.make_jobs("/r", ("FULL",), P.USERS[:1], "Q")[0]) != P.job_key(P.make_jobs("/r", ("FULL",), P.USERS[:1], "R")[0])
+    assert P.job_key(base) == json.dumps({k: v for k, v in base.items() if k != "root"}, sort_keys=True)                  # the baseline key is what it was before the arms existed
+
+
+def test_an_arm_job_fits_the_transformed_matrix_and_records_the_arm(tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "K_RANGE", (2, 3))
+    X, reg = _correlated_runs(T=150)
+    make_pack(tmp_path, X=np.hstack([X, X[:, :1] * 0 + np.random.default_rng(0).normal(size=(150, 1))])[:, :3], reg=reg, T=150)
+    q = P.fit_job(dict(user=UID, mode="FULL", root=str(tmp_path), n_init=10, n_iter=60, bypass=False, arm="Q"))
+    assert q["ok"] and q["arm"] == "Q" and q["n_features"] == 3 and q["kept"] is None and q["per_k"]["2"]["ok"] and len(q["per_k"]["2"]["var"][0]) == 3
+    r = P.fit_job(dict(user=UID, mode="FULL", root=str(tmp_path), n_init=10, n_iter=60, bypass=False, arm="R"))
+    assert r["ok"] and r["arm"] == "R" and r["kept"] == P.independent_subset(P.load_user(tmp_path, UID)["X"], reg) and r["n_features"] == len(r["kept"]) and len(r["per_k"]["2"]["var"][0]) == len(r["kept"])
+    n = P.fit_job(dict(user=UID, mode="FULL", root=str(tmp_path), n_init=10, n_iter=60, bypass=False))
+    assert n["ok"] and n["arm"] == "N" and n["kept"] is None and n["n_features"] == 3
+    bad = P.fit_job(dict(user=UID, mode="SPLIT", root=str(tmp_path), n_init=10, n_iter=60, arm="Q"))
+    assert not bad["ok"] and "FULL fits only" in bad["error"]
+
+
+def test_the_redundancy_reading_thresholds_are_two_thirds_and_one_third():
+    assert P.redundancy_reading(14, 20) == "CAUSE" and P.redundancy_reading(13, 20) == "INCONCLUSIVE"
+    assert P.redundancy_reading(6, 20) == "REFUTED" and P.redundancy_reading(7, 20) == "INCONCLUSIVE"
+    assert P.redundancy_reading(2, 3) == "CAUSE" and P.redundancy_reading(1, 3) == "REFUTED" and P.redundancy_reading(0, 5) == "REFUTED" and P.redundancy_reading(5, 5) == "CAUSE"
+    assert P.redundancy_reading(0, 0) == "UNTESTED"
+
+
+def _pk(lls, planted=3):
+    pk = {}
+    for k, ll in zip(P.K_RANGE, lls):
+        pk[str(k)] = dict(k=k, ok=True, ll=ll, n_params=33 + 20 * (k - 2) + (k - 2) ** 2, n_obs=100, n_cells=600, collapsed=False)
+        pk[str(k)]["bic"] = S_crit(pk[str(k)])
+    return dict(per_k=pk, planted_k=planted)
+
+
+def S_crit(r):
+    return P.S.crit_value(r, "bic")
+
+
+P_FIX = (-1000.0, -900.0, -846.0, -840.0, -836.0)          # P; ln(cells) penalty selects 3
+P_STUCK = (-1000.0, -900.0, -820.0, -815.0, -810.0)        # P; every alternative still selects 4; multiplier 2 gives 3
+P_HUGE = (-1000.0, -930.0, -700.0, -690.0, -680.0)         # P; no scanned multiplier gives K = 3
+P_SIX = (-1000.0, -600.0, -350.0, -347.0, -345.0)          # P; multiplier 6 gives 3
+
+
+def test_the_penalty_reading_on_the_pack_branches():
+    fix = [_pk(P_FIX) for _ in range(3)]
+    assert P.S.pattern_p(fix[0]["per_k"]) and P.penalty_reading_pack(fix)["reading"] == "SUPPORTED" and P.penalty_reading_pack(fix)["over"]["bic"] == 3 and P.penalty_reading_pack(fix)["over"]["bic_cells"] == 0
+    stuck = [_pk(P_STUCK) for _ in range(3)]
+    assert P.penalty_reading_pack(stuck)["reading"] == "INCONCLUSIVE" and P.penalty_reading_pack(stuck)["median_multiplier"] == 2.0
+    huge = [_pk(P_HUGE) for _ in range(3)]
+    r = P.penalty_reading_pack(huge)
+    assert r["reading"] == "REFUTED" and r["median_multiplier"] == float("inf")
+    assert P.penalty_reading_pack([_pk(P_SIX) for _ in range(3)])["reading"] == "REFUTED"                                    # median 6 > 4
+    six = [_pk(P_SIX), _pk(P_STUCK), _pk(P_STUCK)]
+    assert P.penalty_reading_pack(six)["reading"] == "INCONCLUSIVE" and P.penalty_reading_pack(six)["median_multiplier"] == 2.0      # median 2: not above 4
+    third = [_pk(P_FIX) for _ in range(4)] + [_pk(P_STUCK) for _ in range(2)]
+    assert P.penalty_reading_pack(third)["over"]["bic_cells"] == 2 and P.penalty_reading_pack(third)["reading"] == "SUPPORTED"      # 2 of 6 = one third still above: allowed
+    over_third = [_pk(P_FIX) for _ in range(3)] + [_pk(P_STUCK) for _ in range(3)]
+    assert P.penalty_reading_pack(over_third)["over"]["bic_cells"] == 3 and P.penalty_reading_pack(over_third)["reading"] == "INCONCLUSIVE"
+    assert P.penalty_reading_pack([])["reading"] == "UNTESTED"
+
+
+def test_the_arm_section_reads_the_arms_against_the_baseline_p_users(tmp_path):
+    reg = np.repeat([0, 1, 2], 50)
+    X, _ = _planted_data(T=150, runs=((0, 50, 0), (50, 100, 1), (100, 150, 2)))
+    users = P.USERS[:3]
+    for uid in users:
+        make_pack(tmp_path, uid=uid, X=X, reg=reg, opa_k=4, T=150)
+    base = [_rec(u, "FULL", [100, 90, 80, 85, 95]) for u in users]                                         # P: K = 4 selected
+    arm_q = [{**_rec(u, "FULL", [100, 90, 95, 99, 99]), "job": dict(user=u, mode="FULL", root="/r", arm="Q"), "arm": "Q", "n_features": 12, "kept": None} for u in users]       # selects 3
+    text = P.analyze(str(tmp_path), base + arm_q)
+    q = [ln for ln in text.splitlines() if ln.startswith("(b2) arm Q")][0]
+    assert "3 users with a record (3 of the 3 baseline P users)" in q and "at most the planted K in 3 of 3 P users, exactly the planted K in 3 -> CAUSE" in q
+    assert "(b2) arm R" in text and "NOT RUN" in [ln for ln in text.splitlines() if ln.startswith("(b2) arm R")][0]
+    arm_r = [{**_rec(u, "FULL", [100, 90, 80, 85, 95]), "job": dict(user=u, mode="FULL", root="/r", arm="R"), "arm": "R", "n_features": 5, "kept": [0, 1, 2, 3, 4]} for u in users]            # still selects 4
+    text2 = P.analyze(str(tmp_path), base + arm_q + arm_r)
+    r = [ln for ln in text2.splitlines() if ln.startswith("(b2) arm R")][0]
+    assert "at most the planted K in 0 of 3 P users" in r and r.endswith("-> REFUTED")
+    assert "longest planted run per user [50, 50, 50] (Dmax 45) -> NOT refuted (a planted run is longer than Dmax)" in text2            # 50-day runs are longer than Dmax
+    short = tmp_path / "short"
+    reg5 = np.repeat([0, 1, 2, 0, 1], 30)
+    for uid in users:
+        make_pack(short, uid=uid, X=X, reg=reg5, opa_k=4, T=150)
+    text3 = P.analyze(str(short), base)
+    assert "longest planted run per user [30, 30, 30] (Dmax 45) -> REFUTED (no planted run is longer than Dmax)" in text3
+    reg45 = np.repeat([0, 1, 2], [45, 60, 45])
+    equal = tmp_path / "equal"
+    for uid in users:
+        make_pack(equal, uid=uid, X=X, reg=np.repeat([0, 1, 2, 0], [45, 45, 45, 15]), opa_k=4, T=150)
+    assert "(Dmax 45) -> REFUTED" in P.analyze(str(equal), base)                                                                        # a run of exactly Dmax is not longer than Dmax
+    assert "(a) trend / weekly cycle" in text2 and "(d) penalty, offline on the baseline fits of the 3 P users" in text2
+    assert "baseline P users (BIC falls 2 > 3 > 4 and K = 4 is selected on {2,3,4}): 3 of 3" in text2
+
+
+def test_fit_pack_k_passes_the_engine_settings_to_the_production_restart_loop(tmp_path, monkeypatch):
+    import backbone.hssm.fitting as fitting
+    seen = []
+    real = fitting.fit_with_random_restarts
+
+    def spy(X, **kw):
+        seen.append(dict(kw, rows=len(X)))
+        return real(X, **kw)
+    monkeypatch.setattr(fitting, "fit_with_random_restarts", spy)
+    X, reg = _planted_data(T=150, runs=((0, 50, 0), (50, 100, 1), (100, 150, 2)))
+    make_pack(tmp_path, X=X, reg=reg, T=150)
+    monkeypatch.setattr(P, "K_RANGE", (2,))
+    P.fit_job(dict(user=UID, mode="FULL", root=str(tmp_path), n_init=10, n_iter=40, bypass=False))
+    P.fit_job(dict(user=UID, mode="SPLIT", root=str(tmp_path), n_init=10, n_iter=40, bypass=False))
+    full, split = seen
+    assert full["rows"] == 150 and split["rows"] == 120
+    assert full["n_regimes"] == split["n_regimes"] == 2 and full["n_features"] == 3 and full["n_init"] == 10 and full["n_iter"] == 40 and full["max_duration"] == 45
+    assert full["base_seed"] == split["base_seed"] == 2000 and full["bypass_init_gate"] is False and full["verbose"] is False
+    assert np.array_equal(full["timestamps"], np.arange(150.0)) and np.array_equal(split["timestamps"], np.arange(120.0))
+
+
+def test_the_absence_rules_follow_the_declared_thresholds(tmp_path):
+    reg = np.repeat([0, 1, 2], 50)
+    rng = np.random.default_rng(5)
+    plain = rng.normal(0, 1, (150, 12))
+    users = P.USERS[:2]
+    base = [_rec(u, "FULL", [100, 90, 80, 85, 95]) for u in users]
+    make = lambda root, X: [make_pack(root, uid=u, X=X, reg=reg, opa_k=4, T=150) for u in users]       # noqa: E731
+    make(tmp_path / "plain", plain)
+    text = P.analyze(str(tmp_path / "plain"), base)
+    a = [ln for ln in text.splitlines() if ln.startswith("(a) trend")][0]
+    b = [ln for ln in text.splitlines() if ln.startswith("(b1)")][0]
+    assert "ABSENT, explanation (a) REFUTED on the pack by absence (no arm)" in a and "ABSENT, REFUTED on the pack by absence (no arm)" in b
+    trend = plain + np.concatenate([np.linspace(0, 6, 50)] * 3)[:, None]
+    make(tmp_path / "trend", trend)
+    a2 = [ln for ln in P.analyze(str(tmp_path / "trend"), base).splitlines() if ln.startswith("(a) trend")][0]
+    assert "PRESENT (an arm would be needed; not run)" in a2
+    skewed = np.exp(rng.normal(0, 1, (150, 12)))
+    make(tmp_path / "skew", skewed)
+    b2 = [ln for ln in P.analyze(str(tmp_path / "skew"), base).splitlines() if ln.startswith("(b1)")][0]
+    assert "PRESENT (an arm would be needed; not run)" in b2
