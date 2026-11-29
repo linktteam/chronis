@@ -1,0 +1,60 @@
+CONTROL (unmutated, 28 named tests, same run): PASSED: all named tests pass unmutated
+F01 K range stops at 5: CAUGHT
+F02 the old range includes 5: CAUGHT
+F03 the test block is 20 days: CAUGHT
+F04 P needs two users: CAUGHT
+F05 a cause needs half removed: CAUGHT
+F06 healthy and degraded swapped: CAUGHT
+F07 degraded preferred to healthy: CAUGHT
+F08 the highest value wins: CAUGHT
+F09 P accepts a tie: CAUGHT
+F10 P ignores the selection: CAUGHT
+F11 the held-out choice is the lowest score: CAUGHT
+F12 the held-out choice ignores non-finite scores: CAUGHT
+F13 Wilson with z 1.64: CAUGHT
+F14 the multiplier needs a strictly smaller K: CAUGHT
+F15 the multiplier grid lacks 1.25: CAUGHT
+F16 bic_cells counts days: CAUGHT
+F17 bic_legacy counts no extra parameters: CAUGHT
+F18 AIC with a penalty of 1 per parameter: CAUGHT
+F19 the cap counts a selection of 4: CAUGHT
+F20 MOVES counts users that do not move: CAUGHT
+F21 dBIC taken the wrong way round: CAUGHT
+F22 a cause without the three-user floor: CAUGHT
+F23 sufficiency ignores the reference arm: CAUGHT
+F24 LD compared with A instead of L: CAUGHT
+F25 over-selection counts the planted K on the old range: CAUGHT
+F26 over-selection counts the planted K on the new range: CAUGHT
+F27 under-selection counts the planted K: CAUGHT
+F28 held-out agreement inverted: CAUGHT
+F29 the heavy-tail rescaling is wrong: CAUGHT
+F30 the log-normal is not centred: CAUGHT
+F31 the weekly period is 6 days: CAUGHT
+F32 the scaler uses all days: CAUGHT
+F33 missing cells are always filled: CAUGHT
+F34 the drift arm has no drift: CAUGHT
+F35 the persistence is always 0.4: CAUGHT
+F36 the dwell arms keep the default dwell: CAUGHT
+F37 the fit ignores the arm's Dmax: CAUGHT
+F38 the restart seeds are not production's: CAUGHT
+F39 a finished job is run again: CAUGHT
+F40 the easy stratum has seven users: CAUGHT
+F41 n_obs is the number of rows: CAUGHT
+F42 n_cells counts every cell: CAUGHT
+F43 an unconverged candidate is recorded as converged: CAUGHT
+F44 the error type is not recorded: CAUGHT
+F45 arm A may have 3 P users when an arm is SUPPORTED: CAUGHT
+F46 over-selection tolerance 3 for REFUTED: CAUGHT
+F47 REFUTED allows 3 P users: CAUGHT
+F48 an explanation is REFUTED when any arm is: CAUGHT
+F49 an explanation is SUPPORTED only when all arms are: CAUGHT
+F50 more than a third may stay over-selected: CAUGHT
+F51 three extra under-selected users allowed: CAUGHT
+F52 a multiplier above 8 is needed for REFUTED: CAUGHT
+F53 two P users are enough for a penalty verdict: CAUGHT
+F54 no multiplier counts as zero: CAUGHT
+F55 the penalty explanation needs all cells supported: CAUGHT
+F56 control cells enter the penalty readings: CAUGHT
+F57 explanation (a) has only the drift arm: CAUGHT
+F58 the arms are read against the 240-day arm A: CAUGHT
+58/58 caught
