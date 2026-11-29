@@ -1,0 +1,9 @@
+CONTROL (unmutated, 10 named tests, same run): PASSED: all named tests pass unmutated
+G09 recall counts predicted, not planted: CAUGHT
+G13 naive methods label the absent rows: CAUGHT
+G15 diag GMM uses full covariance: CAUGHT
+G16 the oracle is fitted in-sample: CAUGHT
+G17 QDA without shrinkage (the amendment): CAUGHT
+G28 stored states accept SPLIT records: CAUGHT
+G32 the run scores H3 from the K = 4 fit: CAUGHT
+7/7 caught

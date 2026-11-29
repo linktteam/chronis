@@ -1,0 +1,50 @@
+WP11 F5 checkpoint (Part 2e): forced K = 3, naive baselines, truth-access reference. 20 development users; DIAGNOSIS ONLY, no acceptance result.
+Definitions are mine (the judge's are not available); STRICT = one-to-one mapping of fitted states to planted regimes, LENIENT = many-to-one. Absent days dropped.
+
+=== tier easy (10 users; frozen bar 0.95 for context only) ===
+method | n_labels(med) | F1 strict med/mean | F1 lenient med/mean | trans precision(+-2) med | trans recall(+-2) med | false/100d (+-2) med | false/100d exact med
+H4   | 4 | 0.916 / 0.914 | 1.000 / 1.000 | 0.39 | 1.00 | 14.6 | 18.4
+H3   | 3 | 1.000 / 1.000 | 1.000 / 1.000 | 1.00 | 1.00 | 0.0 | 0.0
+H3Q  | 3 | 1.000 / 1.000 | 1.000 / 1.000 | 1.00 | 1.00 | 0.0 | 0.0
+H3R  | 3 | 1.000 / 1.000 | 1.000 / 1.000 | 1.00 | 1.00 | 0.0 | 0.0
+KM3  | 3 | 1.000 / 1.000 | 1.000 / 1.000 | 1.00 | 1.00 | 0.0 | 0.0
+GD3  | 3 | 1.000 / 1.000 | 1.000 / 1.000 | 1.00 | 1.00 | 0.0 | 0.0
+GF3  | 3 | 1.000 / 1.000 | 1.000 / 1.000 | 1.00 | 1.00 | 0.0 | 0.0
+KM4  | 4 | 0.912 / 0.907 | 1.000 / 1.000 | 0.38 | 1.00 | 14.9 | 19.4
+GD4  | 4 | 0.917 / 0.914 | 1.000 / 1.000 | 0.38 | 1.00 | 14.9 | 18.8
+GF4  | 4 | 0.931 / 0.930 | 1.000 / 1.000 | 0.55 | 1.00 | 5.9 | 9.0
+QDA  | 3 | 1.000 / 1.000 | 1.000 / 1.000 | 1.00 | 1.00 | 0.0 | 0.0
+LDA  | 3 | 1.000 / 1.000 | 1.000 / 1.000 | 1.00 | 1.00 | 0.0 | 0.0
+
+R-K strict : H3 minus H4 mean +0.086 (95% bootstrap +0.078 to +0.094; H3 better in 10, worse in 0) -> K CHOICE COSTS F1
+R-K lenient: H3 minus H4 mean +0.000 (95% bootstrap +0.000 to +0.000; H3 better in 0, worse in 0) -> NO MEASURABLE COST
+R-M at K=3 : H3 median 1.000 against best naive KM3 1.000 -> NO ADVANTAGE
+R-M at K=4 : H4 median 0.916 against best naive GF4 0.931 -> NO ADVANTAGE
+R-C        : ceiling QDA median 1.000, H3 median 1.000, gap +0.000 -> AT THE CEILING
+R-D        : H3Q minus H3 mean +0.000 (95% bootstrap +0.000 to +0.000; better in 0, worse in 0) -> NO
+
+=== tier hard (10 users; frozen bar 0.788 for context only) ===
+method | n_labels(med) | F1 strict med/mean | F1 lenient med/mean | trans precision(+-2) med | trans recall(+-2) med | false/100d (+-2) med | false/100d exact med
+H4   | 4 | 0.463 / 0.477 | 0.441 / 0.475 | 0.17 | 1.00 | 53.8 | 60.8
+H3   | 3 | 0.511 / 0.490 | 0.439 / 0.443 | 0.18 | 1.00 | 43.8 | 51.7
+H3Q  | 3 | 0.600 / 0.657 | 0.583 / 0.620 | 0.32 | 0.88 | 7.3 | 9.7
+H3R  | 3 | 0.670 / 0.684 | 0.668 / 0.665 | 0.23 | 0.80 | 12.5 | 14.6
+KM3  | 3 | 0.526 / 0.501 | 0.465 / 0.474 | 0.15 | 1.00 | 45.5 | 52.8
+GD3  | 3 | 0.496 / 0.484 | 0.433 / 0.438 | 0.17 | 1.00 | 47.2 | 52.4
+GF3  | 3 | 0.496 / 0.484 | 0.438 / 0.417 | 0.19 | 1.00 | 42.0 | 49.7
+KM4  | 4 | 0.512 / 0.510 | 0.509 / 0.519 | 0.17 | 1.00 | 54.2 | 62.2
+GD4  | 4 | 0.446 / 0.472 | 0.430 / 0.468 | 0.17 | 1.00 | 54.2 | 61.8
+GF4  | 4 | 0.482 / 0.503 | 0.448 / 0.490 | 0.19 | 1.00 | 52.1 | 60.1
+QDA  | 3 | 0.494 / 0.499 | 0.494 / 0.499 | 0.24 | 1.00 | 27.8 | 32.6
+LDA  | 3 | 0.591 / 0.589 | 0.591 / 0.589 | 0.20 | 1.00 | 35.4 | 41.3
+
+R-K strict : H3 minus H4 mean +0.013 (95% bootstrap -0.043 to +0.057; H3 better in 7, worse in 3) -> NO MEASURABLE COST
+R-K lenient: H3 minus H4 mean -0.031 (95% bootstrap -0.075 to -0.000; H3 better in 2, worse in 4) -> INCONCLUSIVE
+R-M at K=3 : H3 median 0.511 against best naive KM3 0.526 -> NO ADVANTAGE
+R-M at K=4 : H4 median 0.463 against best naive KM4 0.512 -> BEHIND NAIVE
+R-C        : ceiling LDA median 0.591, H3 median 0.511, gap +0.080 -> PARTIAL GAP
+R-D        : H3Q minus H3 mean +0.167 (95% bootstrap +0.082 to +0.262; better in 9, worse in 1) -> REDUNDANCY EXPLAINS THE GAP
+
+=== R-O: is my metric comparable with opa's? (REPORTED by opa on 26 users, a different set: macro-F1 easy 0.914, hard 0.477) ===
+my mean H4 macro-F1: strict easy 0.914 hard 0.477 -> COMPARABLE; lenient easy 1.000 hard 0.475 -> COMPARABLE; reading: COMPARABLE
+opa's transition precision 0.23 to 0.56 and false transitions 3.4 to 5.4 per 100 days (REPORTED) are for orientation only; mine are in the table above.

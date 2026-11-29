@@ -93,6 +93,7 @@ def test_interleaved_states_create_false_transitions_and_lower_precision():
     pred = _split_pred()
     s = F.transition_stats(pred, REG, PRESENT, 2)
     assert s["n_pred"] > s["n_planted"] and s["precision"] < 0.5 and s["false_per_100"] > 20
+    assert s["recall"] == 1.0                                         # every planted transition still has a predicted one nearby
 
 
 def test_no_predicted_transition_leaves_precision_undefined():
@@ -150,8 +151,39 @@ def test_the_qda_reference_accepts_a_regime_smaller_than_the_feature_count():
     rng = np.random.default_rng(2)
     reg = np.array([0] * 30 + [1] * 14 + [2] * 30)                    # 14 days: about 11 per training fold, fewer than 12 features
     X = np.eye(3)[reg] @ rng.normal(0, 4, (3, 12)) + rng.normal(0, 1, (len(reg), 12))
-    pred = F.oracle_labels(X, np.ones(len(reg), dtype=bool), reg, "QDA")
+    try:
+        pred, ok = F.oracle_labels(X, np.ones(len(reg), dtype=bool), reg, "QDA"), True
+    except np.linalg.LinAlgError:
+        pred, ok = None, False
+    assert ok, "the declared QDA must accept a regime smaller than the feature count"
     assert set(pred.tolist()) <= {0, 1, 2} and F.macro_f1(pred, reg) > 0.8
+
+
+def test_the_oracle_uses_five_fold_cross_validation(monkeypatch):
+    import sklearn.model_selection as ms
+    seen = []
+    real = ms.cross_val_predict
+
+    def spy(est, X, y, cv=None, **kw):
+        seen.append(cv.get_n_splits())
+        return real(est, X, y, cv=cv, **kw)
+    monkeypatch.setattr(ms, "cross_val_predict", spy)
+    F.oracle_labels(_blobs(sep=12.0), PRESENT, REG, "LDA")
+    assert seen == [5]
+
+
+@pytest.mark.parametrize("method,cov", [("GD3", "diag"), ("GF3", "full"), ("GD4", "diag"), ("GF4", "full")])
+def test_the_gmm_variants_use_the_declared_covariance(monkeypatch, method, cov):
+    import sklearn.mixture as mx
+    seen = []
+    real = mx.GaussianMixture
+
+    def spy(**kw):
+        seen.append((kw["covariance_type"], kw["n_components"], kw["n_init"], kw["random_state"]))
+        return real(**kw)
+    monkeypatch.setattr(mx, "GaussianMixture", spy)
+    F.naive_labels(_blobs(), PRESENT, method)
+    assert seen == [(cov, int(method[2:]), 10, 0)]
 
 
 def test_the_oracle_is_out_of_sample_not_a_lookup_of_the_labels():
@@ -184,6 +216,7 @@ def test_the_bootstrap_interval_is_deterministic_and_brackets_the_mean():
     a, b = F.boot_mean_ci(d, n_boot=2000), F.boot_mean_ci(d, n_boot=2000)
     assert a == b and a[0] == pytest.approx(np.mean(d)) and a[1] < a[0] < a[2]
     assert F.boot_mean_ci([0.1] * 10, n_boot=100) == (pytest.approx(0.1), pytest.approx(0.1), pytest.approx(0.1))
+    assert F.boot_mean_ci(d, n_boot=50) == (pytest.approx(0.145), pytest.approx(0.083375), pytest.approx(0.188875))   # the seeded value (seed 12001), pinned
 
 
 def test_reading_diff_thresholds():
@@ -230,8 +263,8 @@ def _rec(uid, arm, states_by_k):
 
 
 def test_stored_states_picks_the_arm_and_k_and_refuses_a_missing_record():
-    recs = [_rec("u", "N", {3: [0, 1], 4: [2, 3]}), _rec("u", "Q", {3: [1, 0]}), _rec("u", "N", {3: [9, 9], 4: [9, 9]})]
-    recs[2]["job"]["mode"] = "SPLIT"                                 # a SPLIT record of the same user and arm is never used
+    recs = [_rec("u", "N", {3: [9, 9], 4: [9, 9]}), _rec("u", "N", {3: [0, 1], 4: [2, 3]}), _rec("u", "Q", {3: [1, 0]})]
+    recs[0]["job"]["mode"] = "SPLIT"                                 # a SPLIT record of the same user and arm, listed first, is never used
     assert F.stored_states(recs, "u", "N", 3).tolist() == [0, 1]
     assert F.stored_states(recs, "u", "Q", 3).tolist() == [1, 0]
     assert F.stored_states(recs, "u", "N", 4).tolist() == [2, 3]
@@ -271,7 +304,8 @@ def test_a_run_on_a_synthetic_pack_uses_stored_states_and_naive_fits(tmp_path, m
     fits = tmp_path / "fits.jsonl"
     with open(fits, "w") as fh:
         for arm in ("N", "Q", "R"):
-            fh.write(json.dumps(_rec(uids[0], arm, {3: REG, 4: REG})) + "\n")
+            fh.write(json.dumps(_rec(uids[0], arm, {3: REG, 4: _split_pred()})) + "\n")
     res = F.run("ignored", str(fits))
     row = res["users"][uids[0]]
     assert set(row) == set(F.METHODS) and row["H3"]["f1_strict"] == 1.0 and row["KM3"]["f1_strict"] == 1.0 and row["QDA"]["f1_strict"] == 1.0
+    assert row["H4"]["f1_strict"] < 1.0 and row["H4"]["n_labels"] == 4      # H4 is read from the K = 4 fit

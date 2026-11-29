@@ -1,0 +1,34 @@
+CONTROL (unmutated, 27 named tests, same run): PASSED: all named tests pass unmutated
+G01 strict uses the first match, not the optimum: CAUGHT
+G02 lenient takes the regime with fewest days: CAUGHT
+G03 unmatched states are mapped anyway: CAUGHT
+G04 recall uses the predicted count: CAUGHT
+G05 a regime nobody predicts is left out of the average: CAUGHT
+G06 unknown mode falls back to lenient: CAUGHT
+G07 the tolerance is ignored: CAUGHT
+G08 tolerance is strict inequality: CAUGHT
+G09 recall counts predicted, not planted: CAUGHT
+G10 absent rows are not skipped: CAUGHT
+G11 false transitions per row, not per present day: CAUGHT
+G12 precision with nothing predicted is zero: CAUGHT
+G13 naive methods label the absent rows: CAUGHT
+G14 the number of clusters is fixed at 3: CAUGHT
+G15 diag GMM uses full covariance: CAUGHT
+G16 the oracle is fitted in-sample: CAUGHT
+G17 QDA without shrinkage (the amendment): CAUGHT
+G18 F1 scored on all rows: CAUGHT
+G19 the bootstrap is unseeded: CAUGHT
+G20 R-K ignores the lower bound: CAUGHT
+G21 R-K no-cost band is inclusive: CAUGHT
+G22 the thresholds are compared without rounding: CAUGHT
+G23 R-M behind-naive threshold halved: CAUGHT
+G24 R-C gap level 0.15: CAUGHT
+G25 R-C ceiling compares unrounded: CAUGHT
+G26 R-O needs only one tier: CAUGHT
+G27 stored states ignore the arm: CAUGHT
+G28 stored states accept SPLIT records: CAUGHT
+G29 the tolerance main is 1: CAUGHT
+G30 R-D compares H3R instead of H3Q: CAUGHT
+G31 R-K compares H3 with itself: CAUGHT
+G32 the run scores H3 from the K = 4 fit: CAUGHT
+32/32 caught

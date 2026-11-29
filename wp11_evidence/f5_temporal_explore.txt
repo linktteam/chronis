@@ -1,0 +1,8 @@
+WP11 F5 Part 2f, EXPLORATORY (written after reading Part 2e; truth used twice; a ceiling indication, not a method; no bar comparison).
+
+tier easy: sticky-smoothed truth-access LDA macro-F1 strict median 1.000 mean 1.000 (min 1.000); false transitions/100d median 0.0
+   planted mean run median 16.7 days; fitted mean dwell (median over states, then users): H3 18.6 days, H3Q 18.6 days
+   per user F1: 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+tier hard: sticky-smoothed truth-access LDA macro-F1 strict median 0.711 mean 0.687 (min 0.506); false transitions/100d median 1.7
+   planted mean run median 23.2 days; fitted mean dwell (median over states, then users): H3 1.5 days, H3Q 8.1 days
+   per user F1: 0.82 0.55 0.71 0.83 0.51 0.71 0.61 0.89 0.53 0.71
