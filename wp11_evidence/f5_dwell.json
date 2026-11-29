@@ -1,0 +1,442 @@
+{
+ "easy/kolkata/seed001": {
+  "N": {
+   "ll_restart": -93.36528046123226,
+   "ll_planted_start": -93.36561319134749,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 18.66709485362924,
+   "dwell_planted_start": 18.66709485362923,
+   "planted_mean_run": 16.666666666666668
+  },
+  "DW": {
+   "ll_restart": -1381.7719090681219,
+   "ll_planted_start": -1381.77224173287,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 18.66709485362924,
+   "dwell_planted_start": 18.667094853629354,
+   "planted_mean_run": 16.666666666666668
+  }
+ },
+ "easy/kolkata/seed002": {
+  "N": {
+   "ll_restart": 39.919141634699244,
+   "ll_planted_start": 39.91913654959083,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 18.521636440737364,
+   "dwell_planted_start": 18.521636440737364,
+   "planted_mean_run": 16.666666666666668
+  },
+  "DW": {
+   "ll_restart": -1601.3495374701486,
+   "ll_planted_start": -1601.34954216376,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 18.521636418142897,
+   "dwell_planted_start": 18.521636418142897,
+   "planted_mean_run": 16.666666666666668
+  }
+ },
+ "easy/kolkata/seed003": {
+  "N": {
+   "ll_restart": 116.92064799533333,
+   "ll_planted_start": 116.92064590538229,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 16.667919321848508,
+   "dwell_planted_start": 16.66794219583724,
+   "planted_mean_run": 16.666666666666668
+  },
+  "DW": {
+   "ll_restart": -1538.4270352473743,
+   "ll_planted_start": -1538.6041450387152,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 16.55322004521539,
+   "dwell_planted_start": 16.667942195743485,
+   "planted_mean_run": 16.666666666666668
+  }
+ },
+ "easy/kolkata/seed004": {
+  "N": {
+   "ll_restart": -394.24866308676206,
+   "ll_planted_start": -394.24866318471453,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 18.924885292102505,
+   "dwell_planted_start": 18.924885292102505,
+   "planted_mean_run": 16.666666666666668
+  },
+  "DW": {
+   "ll_restart": -1347.2036026036383,
+   "ll_planted_start": -1347.2036030100599,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 18.92488529383896,
+   "dwell_planted_start": 18.924885292102505,
+   "planted_mean_run": 16.666666666666668
+  }
+ },
+ "easy/kolkata/seed005": {
+  "N": {
+   "ll_restart": -93.8620422237954,
+   "ll_planted_start": -93.86204288145251,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 17.500620880362032,
+   "dwell_planted_start": 17.500620880362032,
+   "planted_mean_run": 16.666666666666668
+  },
+  "DW": {
+   "ll_restart": -1518.659136266958,
+   "ll_planted_start": -1518.6591365564384,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 17.500620880362032,
+   "dwell_planted_start": 17.50062088036117,
+   "planted_mean_run": 16.666666666666668
+  }
+ },
+ "easy/kolkata/seed006": {
+  "N": {
+   "ll_restart": -4.8073377379601,
+   "ll_planted_start": -4.80733985563225,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 16.0003310313814,
+   "dwell_planted_start": 16.0003310313814,
+   "planted_mean_run": 16.666666666666668
+  },
+  "DW": {
+   "ll_restart": -1539.261616981997,
+   "ll_planted_start": -1539.2616191057027,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 16.000331031381172,
+   "dwell_planted_start": 16.0003310313814,
+   "planted_mean_run": 16.666666666666668
+  }
+ },
+ "easy/kolkata/seed007": {
+  "N": {
+   "ll_restart": -9.785219989127757,
+   "ll_planted_start": -9.785233815521941,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 16.988360709748925,
+   "dwell_planted_start": 16.988339164434205,
+   "planted_mean_run": 16.666666666666668
+  },
+  "DW": {
+   "ll_restart": -1412.3603750091854,
+   "ll_planted_start": -1412.3603902310024,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 16.988362884737967,
+   "dwell_planted_start": 16.988339164375343,
+   "planted_mean_run": 16.666666666666668
+  }
+ },
+ "easy/kolkata/seed008": {
+  "N": {
+   "ll_restart": 211.73080997758274,
+   "ll_planted_start": 211.73080924844774,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 18.758558509725038,
+   "dwell_planted_start": 18.758558526931964,
+   "planted_mean_run": 16.666666666666668
+  },
+  "DW": {
+   "ll_restart": -1522.9087765314332,
+   "ll_planted_start": -1522.9087770908138,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 18.758558484631852,
+   "dwell_planted_start": 18.758558512359567,
+   "planted_mean_run": 16.666666666666668
+  }
+ },
+ "easy/kolkata/seed009": {
+  "N": {
+   "ll_restart": 293.5200111780625,
+   "ll_planted_start": 293.5199413467354,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 18.924885292102505,
+   "dwell_planted_start": 18.924885294073515,
+   "planted_mean_run": 18.75
+  },
+  "DW": {
+   "ll_restart": -1511.3515560313222,
+   "ll_planted_start": -1511.3516285937758,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 18.92488529302358,
+   "dwell_planted_start": 18.92488529383896,
+   "planted_mean_run": 18.75
+  }
+ },
+ "easy/kolkata/seed010": {
+  "N": {
+   "ll_restart": -18.59478756068271,
+   "ll_planted_start": -18.594788451403755,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 18.665647339213816,
+   "dwell_planted_start": 18.665647339213816,
+   "planted_mean_run": 16.666666666666668
+  },
+  "DW": {
+   "ll_restart": -1450.0560897605421,
+   "ll_planted_start": -1450.0560906650303,
+   "planted_start_converged": true,
+   "f1_restart": 1.0,
+   "f1_planted_start": 1.0,
+   "dwell_restart": 18.665647339213766,
+   "dwell_planted_start": 18.665647339214015,
+   "planted_mean_run": 16.666666666666668
+  }
+ },
+ "hard/kolkata/seed001": {
+  "N": {
+   "ll_restart": -1874.0245477501726,
+   "ll_planted_start": -1874.0245497781448,
+   "planted_start_converged": true,
+   "f1_restart": 0.5310702035568332,
+   "f1_planted_start": 0.5310702035568332,
+   "dwell_restart": 1.2861090509485795,
+   "dwell_planted_start": 1.2861411221152397,
+   "planted_mean_run": 21.428571428571427
+  },
+  "DW": {
+   "ll_restart": -1307.8297783004969,
+   "ll_planted_start": -1308.6492017790213,
+   "planted_start_converged": true,
+   "f1_restart": 0.6746621677889367,
+   "f1_planted_start": 0.6495203209488923,
+   "dwell_restart": 0.12873466858339874,
+   "dwell_planted_start": 1.921233113671425,
+   "planted_mean_run": 21.428571428571427
+  }
+ },
+ "hard/kolkata/seed002": {
+  "N": {
+   "ll_restart": -1822.2879180607852,
+   "ll_planted_start": -1839.2468915945155,
+   "planted_start_converged": true,
+   "f1_restart": 0.3522442469810891,
+   "f1_planted_start": 0.5206542047799099,
+   "dwell_restart": 1.6641340400925508,
+   "dwell_planted_start": 2.049723367378736,
+   "planted_mean_run": 30.0
+  },
+  "DW": {
+   "ll_restart": -1443.4596715378243,
+   "ll_planted_start": -1492.9058621026559,
+   "planted_start_converged": true,
+   "f1_restart": 0.439300263599329,
+   "f1_planted_start": 0.9273627075351213,
+   "dwell_restart": 2.8829645597477565,
+   "dwell_planted_start": 24.57440663711484,
+   "planted_mean_run": 30.0
+  }
+ },
+ "hard/kolkata/seed003": {
+  "N": {
+   "ll_restart": -1793.883988735576,
+   "ll_planted_start": -1794.460323615458,
+   "planted_start_converged": true,
+   "f1_restart": 0.5693181818181818,
+   "f1_planted_start": 0.5693181818181818,
+   "dwell_restart": 2.4719807158787006,
+   "dwell_planted_start": 2.6754400477366844,
+   "planted_mean_run": 25.0
+  },
+  "DW": {
+   "ll_restart": -1312.933711123238,
+   "ll_planted_start": -1364.1416703263333,
+   "planted_start_converged": true,
+   "f1_restart": 0.5531028596686357,
+   "f1_planted_start": 0.8483605882928066,
+   "dwell_restart": 2.5951814423569792,
+   "dwell_planted_start": 27.901422469586,
+   "planted_mean_run": 25.0
+  }
+ },
+ "hard/kolkata/seed004": {
+  "N": {
+   "ll_restart": -1852.6132339911164,
+   "ll_planted_start": -2226.647073283918,
+   "planted_start_converged": true,
+   "f1_restart": 0.519263468013468,
+   "f1_planted_start": 0.9018301518301518,
+   "dwell_restart": 1.3124931473817758,
+   "dwell_planted_start": 21.501522685241756,
+   "planted_mean_run": 25.0
+  },
+  "DW": {
+   "ll_restart": -1353.802565906503,
+   "ll_planted_start": -1394.2692477752655,
+   "planted_start_converged": true,
+   "f1_restart": 0.6489775162544041,
+   "f1_planted_start": 0.9549559082892416,
+   "dwell_restart": 1.9458636209061193,
+   "dwell_planted_start": 19.626924843466774,
+   "planted_mean_run": 25.0
+  }
+ },
+ "hard/kolkata/seed005": {
+  "N": {
+   "ll_restart": -1822.4201502852723,
+   "ll_planted_start": -1822.420153357036,
+   "planted_start_converged": true,
+   "f1_restart": 0.48506493506493503,
+   "f1_planted_start": 0.47450980392156855,
+   "dwell_restart": 1.4570448700762577,
+   "dwell_planted_start": 1.4572076159439413,
+   "planted_mean_run": 21.428571428571427
+  },
+  "DW": {
+   "ll_restart": -1457.9737369165045,
+   "ll_planted_start": -1506.75991022928,
+   "planted_start_converged": true,
+   "f1_restart": 0.569038804332922,
+   "f1_planted_start": 0.8535919776426105,
+   "dwell_restart": 2.531878268599355,
+   "dwell_planted_start": 13.134718363130728,
+   "planted_mean_run": 21.428571428571427
+  }
+ },
+ "hard/kolkata/seed006": {
+  "N": {
+   "ll_restart": -1856.4324767608928,
+   "ll_planted_start": -1856.4324544879498,
+   "planted_start_converged": true,
+   "f1_restart": 0.5018222058529219,
+   "f1_planted_start": 0.5018222058529219,
+   "dwell_restart": 1.6446532324766292,
+   "dwell_planted_start": 1.6445644871858043,
+   "planted_mean_run": 21.428571428571427
+  },
+  "DW": {
+   "ll_restart": -1344.4361363813218,
+   "ll_planted_start": -1343.7639617696368,
+   "planted_start_converged": true,
+   "f1_restart": 0.46899846757772323,
+   "f1_planted_start": 0.6564864683973889,
+   "dwell_restart": 1.3696786215798518,
+   "dwell_planted_start": 2.692862185412855,
+   "planted_mean_run": 21.428571428571427
+  }
+ },
+ "hard/kolkata/seed007": {
+  "N": {
+   "ll_restart": -1835.2460092270207,
+   "ll_planted_start": -2114.7389414081267,
+   "planted_start_converged": true,
+   "f1_restart": 0.6071956530424707,
+   "f1_planted_start": 0.8614503739022351,
+   "dwell_restart": 0.9440918745313097,
+   "dwell_planted_start": 18.053200736479173,
+   "planted_mean_run": 21.428571428571427
+  },
+  "DW": {
+   "ll_restart": -1381.3305027737279,
+   "ll_planted_start": -1418.078808183418,
+   "planted_start_converged": true,
+   "f1_restart": 0.7167793356803669,
+   "f1_planted_start": 0.9367463559828416,
+   "dwell_restart": 2.312853795940407,
+   "dwell_planted_start": 19.843857634271604,
+   "planted_mean_run": 21.428571428571427
+  }
+ },
+ "hard/kolkata/seed008": {
+  "N": {
+   "ll_restart": -1847.5863635561566,
+   "ll_planted_start": -1946.0298608129076,
+   "planted_start_converged": true,
+   "f1_restart": 0.36898300333817496,
+   "f1_planted_start": 0.63280184081108,
+   "dwell_restart": 0.20039419513128426,
+   "dwell_planted_start": 1.634747208576689,
+   "planted_mean_run": 25.0
+  },
+  "DW": {
+   "ll_restart": -1380.085338027905,
+   "ll_planted_start": -1403.1255057538804,
+   "planted_start_converged": true,
+   "f1_restart": 0.564506480558325,
+   "f1_planted_start": 0.9185174747806846,
+   "dwell_restart": 2.528056615698178,
+   "dwell_planted_start": 24.762175674595838,
+   "planted_mean_run": 25.0
+  }
+ },
+ "hard/kolkata/seed009": {
+  "N": {
+   "ll_restart": -1869.094108061257,
+   "ll_planted_start": -1869.0941354093936,
+   "planted_start_converged": true,
+   "f1_restart": 0.42878891020483945,
+   "f1_planted_start": 0.42878891020483945,
+   "dwell_restart": 1.4435158281276437,
+   "dwell_planted_start": 1.444145063066637,
+   "planted_mean_run": 21.428571428571427
+  },
+  "DW": {
+   "ll_restart": -1423.8080523003969,
+   "ll_planted_start": -1459.6421248074885,
+   "planted_start_converged": true,
+   "f1_restart": 0.5810771059103157,
+   "f1_planted_start": 0.8386446886446887,
+   "dwell_restart": 4.664213860253011,
+   "dwell_planted_start": 4.891137524700347,
+   "planted_mean_run": 21.428571428571427
+  }
+ },
+ "hard/kolkata/seed010": {
+  "N": {
+   "ll_restart": -1830.1567156289834,
+   "ll_planted_start": -2233.413219365807,
+   "planted_start_converged": true,
+   "f1_restart": 0.5375173270983976,
+   "f1_planted_start": 0.9564111705288175,
+   "dwell_restart": 1.6879469520430508,
+   "dwell_planted_start": 19.527303372068854,
+   "planted_mean_run": 25.0
+  },
+  "DW": {
+   "ll_restart": -1416.7685565924446,
+   "ll_planted_start": -1479.950536677926,
+   "planted_start_converged": true,
+   "f1_restart": 0.5119825708061002,
+   "f1_planted_start": 0.9497795668008434,
+   "dwell_restart": 2.0715682646287608,
+   "dwell_planted_start": 19.498368192371938,
+   "planted_mean_run": 25.0
+  }
+ }
+}

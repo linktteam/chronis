@@ -1,0 +1,12 @@
+WP11 F5 dwell diagnosis D1 (Part 3a). Planted labels used: DIAGNOSIS ONLY. K = 3. ll: converged EM log-likelihood (higher is better).
+
+easy N : planted start higher in 0, lower in 6 of 10 (median ll difference -0.0) -> MIXED
+   median F1 restart 1.000 / planted start 1.000; median fitted dwell restart 18.6 / planted start 18.6 days (planted mean run 16.7)
+easy DW: planted start higher in 0, lower in 6 of 10 (median ll difference -0.0) -> MIXED
+   median F1 restart 1.000 / planted start 1.000; median fitted dwell restart 18.6 / planted start 18.6 days (planted mean run 16.7)
+
+hard N : planted start higher in 1, lower in 9 of 10 (median ll difference -8.8) -> MODEL PREFERS SWITCHING
+   median F1 restart 0.511 / planted start 0.550; median fitted dwell restart 1.5 / planted start 1.8 days (planted mean run 23.2)
+hard DW: planted start higher in 1, lower in 9 of 10 (median ll difference -38.6) -> MODEL PREFERS SWITCHING
+   median F1 restart 0.567 / planted start 0.886; median fitted dwell restart 2.4 / planted start 19.6 days (planted mean run 23.2)
+
