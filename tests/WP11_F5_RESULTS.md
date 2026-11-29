@@ -1,4 +1,6 @@
-# WP11 F5: K selection at the top of the search range. Results of the own-generator diagnosis (INTERIM: golden pack not yet received)
+# WP11 F5: K selection at the top of the search range. Results of the own-generator diagnosis
+
+> **Update 2026-11-29:** the 20-user development pack arrived; its results (reproduction, widening, held-out, the four explanations, arms) are in `tests/WP11_F5_PACK_RESULTS.md`. The note below is the own-generator study as written before the pack; its statements about the golden users ("UNKNOWN") are superseded by the pack note for development seeds 1..10 (the seed-0 pack has still not arrived). On the pack, widening the range DOES move the choice (17 of 20 users), unlike on my own generator (0 of 198).
 
 Labels: **RUN**, **READ**, **REPORTED**, **INFERENCE**, **UNKNOWN**. Criteria: `tests/PREDECLARED_CRITERIA_WP11.md` Part 1, 1b, 1c (all dated 2026-11-29, committed before the analysis in this note).
 Script: `integration_report/wp11/scripts/f5_k_range.py` (tests `tests/test_wp11_f5.py`, 30 tests; mutation set `mutation_wp11_f5.py`). Raw fits: `wp11_evidence/f5_own_fits.jsonl` (198 fits, 0 failed). Analysis: `wp11_evidence/f5_own_analysis.txt` / `.json`.
