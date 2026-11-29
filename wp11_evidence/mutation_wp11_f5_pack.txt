@@ -41,3 +41,18 @@ M39 a feature is kept only when strictly below: CAUGHT
 M40 the subset limit is 0.7: CAUGHT
 M41 the longest run is one too long: CAUGHT
 M42 the baseline job has an arm key: CAUGHT
+M43 an arm may run on the split: CAUGHT
+M44 the arm is not recorded: CAUGHT
+M45 two thirds is a strict majority: CAUGHT
+M46 one third is a strict minority: CAUGHT
+M47 the penalty remedy allows two fifths: SURVIVED
+M48 the penalty remedy needs both criteria: SURVIVED
+M49 the penalty limit is a multiplier of 8: CAUGHT
+M50 no multiplier counts as zero: CAUGHT
+M51 a user at the planted K is not counted as removed: CAUGHT
+M52 trend and weekly absent at 0.5: SURVIVED
+M53 shape absent at 0.5: SURVIVED
+M54 Dmax is 50: CAUGHT
+M55 the baseline filter admits the arms: CAUGHT
+M56 BIC and loglik read after the forward pass (the Part 2d defect): CAUGHT
+49/56 caught
