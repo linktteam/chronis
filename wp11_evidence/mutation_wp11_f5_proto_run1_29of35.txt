@@ -1,0 +1,39 @@
+CONTROL (unmutated, 21 named tests, same run): PASSED: all named tests pass unmutated
+P01 differences ignore absent rows: CAUGHT
+P02 differences ignore the fitting rows: CAUGHT
+P03 differences of non-consecutive rows: CAUGHT
+P04 no robust step: CAUGHT
+P05 whitening by the square root, not the inverse: CAUGHT
+P06 no eigenvalue floor: CAUGHT
+P07 absent rows filled: CAUGHT
+P08 too-few-pairs check disabled: CAUGHT
+P09 MCD unseeded: CAUGHT
+P10 the pack DW arm uses the labels: CAUGHT
+P11 the DW cell suffix is dropped: CRASH  [KeyError: 'tf' def test_own_generator_cells_with_a_transform_or_stored_states():
+        import f5_k_range as S
+        dw = S.jobs_for_cell]
+P12 an unknown suffix is accepted: CAUGHT
+P13 planted start without the transition normaliser: CAUGHT
+P14 planted start keeps self-transitions: CAUGHT
+P15 dwell reading at one half: CAUGHT
+P16 B1 uses lags from 0: CAUGHT
+P17 B1 accepts a positive slope: SURVIVED
+P18 B1 needs only one lag: CAUGHT
+P19 B1 dwell ignores K: SURVIVED
+P20 B1 dwell not clipped at Dmax: CAUGHT
+P21 B1 lets EM update the dwell: CAUGHT
+P22 B1 counts the duration parameters: CAUGHT
+P23 B1 log-mean not corrected for the lognormal mean: CAUGHT
+P24 B1 class substitution not undone on error: CAUGHT
+P25 B1 autocorrelation without the pairs mask: SURVIVED
+P26 P2 tolerance 2: CAUGHT
+P27 P2 equal counts are HELPS: CAUGHT
+P28 opa hold of 2: CAUGHT
+P29 opa: a return to the confirmed label counts: SURVIVED
+P30 opa: the first label counts as a transition: CAUGHT
+P31 opa: runs over all days, not observed ones: CAUGHT
+P32 opa: tolerance 4: SURVIVED
+P33 opa: matched counted without the distance check: CAUGHT
+P34 opa: many-to-one matching: CAUGHT
+P35 opa: precision zero when nothing predicted: CAUGHT
+29/35 caught

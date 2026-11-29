@@ -40,6 +40,8 @@ OH = TF + "test_opa_transitions_count_a_change_only_when_the_new_label_holds_thr
 OOBS = TF + "test_opa_transitions_run_on_observed_days_only"
 OFIRST = TF + "test_opa_transitions_do_not_count_the_first_label_and_wait_for_it_to_hold"
 OTOL = TF + "test_opa_scores_match_one_to_one_within_three_days"
+OPREF = TF + "test_opa_matching_prefers_a_pair_within_the_tolerance"
+ACORR = T + "test_b1_autocorrelation_uses_only_pairs_of_present_days"
 O121 = TF + "test_opa_matching_is_one_to_one_not_many_to_one"
 OUND = TF + "test_opa_scores_are_undefined_without_predictions_and_in_the_method_scores"
 
@@ -68,14 +70,14 @@ MUT = [
     ("P22 B1 counts the duration parameters", B1S, "            return super().n_params() - 2 * self.K", "            return super().n_params()", [FIXED]),
     ("P23 B1 log-mean not corrected for the lognormal mean", B1S, "mu_ln = float(np.log(D) - log_sd ** 2 / 2)", "mu_ln = float(np.log(D))", [FIXED]),
     ("P24 B1 class substitution not undone on error", B1S, "    try:\n        yield\n    finally:\n        fitting.GaussianHSMM = old", "    yield\n    fitting.GaussianHSMM = old", [SUBST]),
-    ("P25 B1 autocorrelation without the pairs mask", B1S, "    ok = ~np.isnan(a) & ~np.isnan(b)\n    if ok.sum() < 3:", "    ok = np.ones(len(a), dtype=bool)\n    if ok.sum() < 3:", [TAU]),
+    ("P25 B1 autocorrelation without the pairs mask", B1S, "    ok = ~np.isnan(a) & ~np.isnan(b)\n    if ok.sum() < 3:", "    ok = np.ones(len(a), dtype=bool)\n    if ok.sum() < 3:", [TAU, ACORR]),
     ("P26 P2 tolerance 2", P3, "NOT_HURT = 1 ", "NOT_HURT = 2 ", [HURT]),
     ("P27 P2 equal counts are HELPS", P3, "    if n_new > n_base:\n        return \"HELPS\"", "    if n_new >= n_base:\n        return \"HELPS\"", [HURT]),
     ("P28 opa hold of 2", FK, "OPA_HOLD, OPA_TOL = 3, 3", "OPA_HOLD, OPA_TOL = 2, 3", [OH, OUND]),
     ("P29 opa: a return to the confirmed label counts", FK, "        if j - i + 1 >= hold and seq[i] != confirmed:", "        if j - i + 1 >= hold:", [OH]),
     ("P30 opa: the first label counts as a transition", FK, "            if confirmed is not None:\n                out.append(int(days[i]))", "            out.append(int(days[i]))", [OFIRST, OH]),
     ("P31 opa: runs over all days, not observed ones", FK, "    days = np.where(np.asarray(present, dtype=bool))[0]", "    days = np.arange(len(lab))", [OOBS]),
-    ("P32 opa: tolerance 4", FK, "        cost = np.where(D <= tol, 0.0, 1.0)", "        cost = np.where(D <= tol + 1, 0.0, 1.0)", [OTOL]),
+    ("P32 opa: tolerance 4", FK, "        cost = np.where(D <= tol, 0.0, 1.0)", "        cost = np.where(D <= tol + 1, 0.0, 1.0)", [OTOL, OPREF]),
     ("P33 opa: matched counted without the distance check", FK, "        matched = int(sum(1 for i, j in zip(rows, cols) if D[i, j] <= tol))", "        matched = int(len(rows))", [OTOL, O121]),
     ("P34 opa: many-to-one matching", FK, "        matched = int(sum(1 for i, j in zip(rows, cols) if D[i, j] <= tol))", "        matched = int(sum(1 for i in range(D.shape[0]) if (D[i] <= tol).any()))", [O121]),
     ("P35 opa: precision zero when nothing predicted", FK, "precision=(matched / len(tp) if tp else float(\"nan\"))", "precision=(matched / len(tp) if tp else 0.0)", [OUND]),

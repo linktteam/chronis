@@ -316,6 +316,8 @@ def test_opa_transitions_count_a_change_only_when_the_new_label_holds_three_obse
     lab = np.array([0, 0, 0, 1, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0])
     assert F.opa_transitions(lab, np.ones(len(lab), dtype=bool)) == [6, 11]      # the 1 at day 3 and the 2s at days 9-10 do not hold; a return to the confirmed label is no transition
     assert F.opa_transitions(lab, np.ones(len(lab), dtype=bool), hold=1) == [3, 4, 6, 9, 11]
+    back = np.array([0, 0, 0, 1, 0, 0, 0])                                               # a return to the confirmed label after a short excursion is not a transition
+    assert F.opa_transitions(back, np.ones(7, dtype=bool)) == []
 
 
 def test_opa_transitions_run_on_observed_days_only():
@@ -336,6 +338,12 @@ def test_opa_scores_match_one_to_one_within_three_days():
     late = np.array([0] * 14 + [1] * 10 + [2] * 6)                                       # 4 days late: not matched
     s = F.opa_transition_scores(late, reg, np.ones(30, dtype=bool))
     assert s["matched"] == 0 and s["false_per_100"] == pytest.approx(2 / 30 * 100)
+
+
+def test_opa_matching_prefers_a_pair_within_the_tolerance():
+    reg = np.array([0] * 6 + [1] * 5 + [2] * 9)                                          # planted transitions at days 6 and 11
+    pred = np.array([0] * 10 + [2] * 10)                                                 # one predicted transition at day 10: 4 days from 6, 1 day from 11
+    assert F.opa_transition_scores(pred, reg, np.ones(20, dtype=bool))["matched"] == 1
 
 
 def test_opa_matching_is_one_to_one_not_many_to_one():

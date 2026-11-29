@@ -94,7 +94,7 @@ def test_own_generator_cells_with_a_transform_or_stored_states():
     dw = S.jobs_for_cell("2:120:B:DW")
     st = S.jobs_for_cell("3:120:A:S")
     plain = S.jobs_for_cell("3:120:A")
-    assert len(dw) == 18 and all(j["tf"] == "DW" and j["planted_k"] == 2 and j["arm"] == "B" for j in dw)
+    assert len(dw) == 18 and all(j.get("tf") == "DW" and j["planted_k"] == 2 and j["arm"] == "B" for j in dw)
     assert all(j["states"] is True and "tf" not in j for j in st)
     assert all("tf" not in j and "states" not in j for j in plain)        # the stored baseline cells keep their keys
     with pytest.raises(AssertionError):
@@ -129,15 +129,18 @@ def test_b1_time_scale_grows_with_the_planted_dwell():
     assert taus[20.0] > 2 * taus[5.0]
 
 
-def test_b1_needs_persistence_and_returns_none_on_white_noise():
+def test_b1_needs_persistence_and_returns_none_on_white_noise(monkeypatch):
     import f5_b1 as B
     assert B.persistence_tau(np.random.default_rng(0).normal(size=(150, 6))) is None
+    monkeypatch.setattr(B, "autocorr", lambda z, h: 0.1 + 0.02 * h)            # an autocorrelation that grows with the lag has no time scale
+    assert B.persistence_tau(_sticky(0)[0]) is None
 
 
 def test_b1_mean_dwell_formula_and_clip():
     import f5_b1 as B
     tau = 10.0
     assert B.mean_dwell(tau, 3, 45) == pytest.approx(1.5 / (1 - np.exp(-0.1)))
+    assert B.mean_dwell(tau, 2, 45) == pytest.approx(2.0 / (1 - np.exp(-0.1)))
     assert B.mean_dwell(0.1, 3, 45) == B.D_MIN and B.mean_dwell(1e6, 3, 45) == 45
     assert (B.LAGS, B.R_MIN, B.MIN_LAGS, B.LOG_SD, B.D_MIN, B.IDENTITY) == (tuple(range(1, 11)), 0.05, 3, 0.5, 2.0, "baseline+dw1+b1")
 
@@ -169,3 +172,13 @@ def test_the_p2_reading_helps_not_hurt_hurts():
     import f5_p3a as A
     assert A.hurt_reading(10, 11) == "HELPS" and A.hurt_reading(10, 10) == "NOT HURT" and A.hurt_reading(10, 9) == "NOT HURT" and A.hurt_reading(10, 8) == "HURTS"
     assert A.NOT_HURT == 1
+
+
+def test_b1_autocorrelation_uses_only_pairs_of_present_days():
+    import f5_b1 as B
+    z = np.array([1.0, 2.0, np.nan, 4.0, 3.0, 5.0, 4.0, 6.0])
+    zc = z[~np.isnan(z)]
+    a, b = z[:-1], z[1:]
+    ok = ~np.isnan(a) & ~np.isnan(b)
+    expected = np.mean((a[ok] - zc.mean()) * (b[ok] - zc.mean())) / zc.var()
+    assert B.autocorr(z, 1) == pytest.approx(expected) and np.isfinite(B.autocorr(z, 1))
