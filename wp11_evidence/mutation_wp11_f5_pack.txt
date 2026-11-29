@@ -12,3 +12,32 @@ M10 the held-out block starts at the first row: CAUGHT
 M11 n_obs counts all rows: CAUGHT
 M12 FULL also scores a held-out block: SURVIVED
 M13 the identity ignores the log-likelihood: CAUGHT
+M14 the identity ignores the BIC: CAUGHT
+M15 the identity does not compare K: SURVIVED
+M16 the role is not checked: CAUGHT
+M17 the job key includes the pack location: CAUGHT
+M18 finished jobs are run again: CAUGHT
+M19 the minimum run is 11 days: CAUGHT
+M20 the slope level is 2: CAUGHT
+M21 the weekly test counts the non-significant: CAUGHT
+M22 the persistence is lag 2: CAUGHT
+M23 the skewness level is 5: CAUGHT
+M24 the kurtosis level is 50: CAUGHT
+M25 the correlation level is 0.99: CAUGHT
+M26 the first component is the smallest: CAUGHT
+M27 the larger piece is the smaller: CAUGHT
+M28 the runs count run ends: CAUGHT
+M29 the purity is the largest: CAUGHT
+M30 K = 4 is reproduced with 17 users: CAUGHT
+M31 identical means 1e-6: CAUGHT
+M32 the cap needs more than half: CAUGHT
+M33 the cap counts only K = 6: CAUGHT
+M34 the relative difference is absolute: CAUGHT
+M35 the degrees of freedom ignore the runs: CAUGHT
+M36 the eigenvalues are not floored: SURVIVED
+M37 the axes are multiplied by the sd: CAUGHT
+M38 partial rows are not refused: CAUGHT
+M39 a feature is kept only when strictly below: CAUGHT
+M40 the subset limit is 0.7: CAUGHT
+M41 the longest run is one too long: CAUGHT
+M42 the baseline job has an arm key: CAUGHT
