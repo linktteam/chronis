@@ -154,6 +154,25 @@ def test_a_full_job_matches_a_direct_production_fit_per_k(tmp_path):
     json.dumps(rec)                                                                                    # the record is JSON-safe
 
 
+def test_a_full_job_scores_no_held_out_block_and_a_split_job_scores_one_per_k(tmp_path, monkeypatch):
+    """The FULL record has no test block (its `heldout_finite` is False whether or not a block is scored on empty rows, so the recorded fields alone cannot tell): count the scorer's calls."""
+    import dual_lib as D
+    calls = []
+    real = D.test_mean
+
+    def counting(*a, **k):
+        calls.append(1)
+        return real(*a, **k)
+    monkeypatch.setattr(D, "test_mean", counting)
+    X, reg = _planted_data(T=150, runs=((0, 50, 0), (50, 100, 1), (100, 150, 2)))
+    make_pack(tmp_path, X=X, reg=reg, T=150)
+    monkeypatch.setattr(P, "K_RANGE", (2, 3))
+    rec = P.fit_job(dict(user=UID, mode="FULL", root=str(tmp_path), n_init=3, n_iter=20, bypass=False))
+    assert rec["ok"] and calls == []
+    rec = P.fit_job(dict(user=UID, mode="SPLIT", root=str(tmp_path), n_init=3, n_iter=20, bypass=False))
+    assert rec["ok"] and len(calls) == 2
+
+
 def test_fit_pack_k_reads_bic_and_loglik_before_any_forward_pass(monkeypatch):
     """Part 2d: `_forward_backward` re-evaluates and overwrites `log_likelihood_` (last digit); production (`select_k_by_bic`, hence `fit_hssm`) reads BIC and the log-likelihood
     right after the fit. The harness must read them at the same point, so that its per-K numbers equal `fit_hssm`'s exactly."""

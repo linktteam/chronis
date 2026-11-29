@@ -1,1 +1,14 @@
 CONTROL (unmutated, 27 named tests, same run): PASSED: all named tests pass unmutated
+M01 the train block is 100 rows: CAUGHT
+M02 100 iterations instead of 200: CAUGHT
+M03 5 initialisations: CAUGHT
+M04 Dmax 40: CAUGHT
+M05 base seed 1: CAUGHT
+M06 the seed step is 100 K: CAUGHT
+M07 the timestamps are not passed: CAUGHT
+M08 the split passes all timestamps: CAUGHT
+M09 the init gate is bypassed: CAUGHT
+M10 the held-out block starts at the first row: CAUGHT
+M11 n_obs counts all rows: CAUGHT
+M12 FULL also scores a held-out block: SURVIVED
+M13 the identity ignores the log-likelihood: CAUGHT

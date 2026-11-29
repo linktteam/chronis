@@ -39,6 +39,7 @@ PEN = T + "test_the_penalty_reading_on_the_pack_branches"
 SECT = T + "test_the_arm_section_reads_the_arms_against_the_baseline_p_users"
 SPY = T + "test_fit_pack_k_passes_the_engine_settings_to_the_production_restart_loop"
 ORDER = T + "test_fit_pack_k_reads_bic_and_loglik_before_any_forward_pass"
+NOHELD = T + "test_a_full_job_scores_no_held_out_block_and_a_split_job_scores_one_per_k"
 ABS = T + "test_the_absence_rules_follow_the_declared_thresholds"
 MUT = [
     ("M01 the train block is 100 rows", S, "N_TRAIN, N_TEST = 120, 30", "N_TRAIN, N_TEST = 100, 30", [CONST, SPLITJ, SPY]),
@@ -52,7 +53,7 @@ MUT = [
     ("M09 the init gate is bypassed", S, "verbose=False, bypass_init_gate=bypass, timestamps=ts_train)", "verbose=False, bypass_init_gate=True, timestamps=ts_train)", [SPY]),
     ("M10 the held-out block starts at the first row", S, "D.test_mean(D.baseline_increments(model, X_all), t_train, day_missing)", "D.test_mean(D.baseline_increments(model, X_all), 0, day_missing)", [SPLITJ]),
     ("M11 n_obs counts all rows", S, "n_obs = n_present if n_present > 0 else X_train.shape[0]", "n_obs = X_train.shape[0]", [FULL, SPLITJ]),
-    ("M12 FULL also scores a held-out block", S, "per_k = {str(K): fit_pack_k(X, X, len(X), dm, ts, K, n_init, n_iter, bypass=bypass, heldout=False) for K in K_RANGE}", "per_k = {str(K): fit_pack_k(X, X, len(X), dm, ts, K, n_init, n_iter, bypass=bypass, heldout=True) for K in K_RANGE}", [FULL]),
+    ("M12 FULL also scores a held-out block", S, "per_k = {str(K): fit_pack_k(X, X, len(X), dm, ts, K, n_init, n_iter, bypass=bypass, heldout=False) for K in K_RANGE}", "per_k = {str(K): fit_pack_k(X, X, len(X), dm, ts, K, n_init, n_iter, bypass=bypass, heldout=True) for K in K_RANGE}", [FULL, NOHELD]),
     ("M13 the identity ignores the log-likelihood", S, 'row["equal_ll"] = all(row["loglik_by_k"][str(k)] == mine["per_k"][str(k)]["ll"] for k in OLD_RANGE)', 'row["equal_ll"] = True', [IDENT]),
     ("M14 the identity ignores the BIC", S, 'row["equal_bic"] = all(row["bic_by_k"][str(k)] == mine["per_k"][str(k)]["bic"] for k in OLD_RANGE)', 'row["equal_bic"] = True', [IDENT]),
     ("M15 the identity does not compare K", S, 'row["equal_K"] = row["K"] == S.select_offline(mine["per_k"], OLD_RANGE)', 'row["equal_K"] = True', [IDENT]),
