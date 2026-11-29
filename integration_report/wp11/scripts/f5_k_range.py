@@ -51,6 +51,23 @@ CRITERIA = ("bic", "bic_cells", "bic_legacy", "aic")           # offline alterna
 MULTIPLIERS = (1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0)       # penalty multipliers scanned for the "how much heavier would the penalty have to be" number
 
 
+def heavy_tail(r: np.ndarray, nu: float, rng) -> np.ndarray:
+    """Scale mixture: standard-normal residuals r become Student t with nu degrees of freedom, rescaled to unit variance (nu > 2)."""
+    chi2 = rng.chisquare(nu, size=r.shape)
+    return r * np.sqrt(nu / chi2) / np.sqrt(nu / (nu - 2.0))
+
+
+def lognormal_skew(r: np.ndarray, s: float) -> np.ndarray:
+    """Log-normal transform with parameter s of standard-normal residuals, centred and scaled to mean 0 and variance 1 (skewness (e^(s^2) + 2) sqrt(e^(s^2) - 1))."""
+    return (np.exp(s * r) - np.exp(s * s / 2.0)) / np.sqrt(np.exp(s * s) * (np.exp(s * s) - 1.0))
+
+
+def weekly_cycle(n_days: int, user: int, n_features: int) -> np.ndarray:
+    """Unit-amplitude sinusoid of period 7 days, a random phase per feature (stream [user, 7])."""
+    phase = np.random.default_rng([user, 7]).uniform(0.0, 2.0 * np.pi, n_features)
+    return np.sin(2.0 * np.pi * np.arange(n_days)[:, None] / 7.0 + phase)
+
+
 # ------------------------------------------------------------------------------------------------- data
 def make_data(job: dict) -> dict:
     """The model input the integration pipeline builds for days [0, t_train + 30) with the scaler of the TRAIN days only (as `dual_lib.user_data`); the arm's one change is applied to the generated stream first."""
@@ -67,16 +84,12 @@ def make_data(job: dict) -> dict:
     if arm["tails"] or arm["skew"] or arm["weekly"]:
         r = (st.X_full - means_t) / wsd                                                      # standardised residuals of the planted model
         if arm["tails"]:
-            nu = float(arm["tails"])
-            chi2 = np.random.default_rng([user, 8]).chisquare(nu, size=r.shape)
-            r = r * np.sqrt(nu / chi2) / np.sqrt(nu / (nu - 2.0))                           # scale mixture: Student t with nu df, unit variance
+            r = heavy_tail(r, float(arm["tails"]), np.random.default_rng([user, 8]))
         if arm["skew"]:
-            s = float(arm["skew"])
-            r = (np.exp(s * r) - np.exp(s * s / 2.0)) / np.sqrt(np.exp(s * s) * (np.exp(s * s) - 1.0))   # log-normal, mean 0 and variance 1 for a standard normal r
+            r = lognormal_skew(r, float(arm["skew"]))
         full = means_t + wsd * r
         if arm["weekly"]:
-            phase = np.random.default_rng([user, 7]).uniform(0.0, 2.0 * np.pi, F)
-            full = full + wsd * float(arm["weekly"]) * np.sin(2.0 * np.pi * np.arange(n_days)[:, None] / 7.0 + phase)
+            full = full + wsd * float(arm["weekly"]) * weekly_cycle(n_days, user, F)
         raw = np.where(np.isnan(raw), np.nan, full)
     mean = np.nanmean(raw[:t_train], axis=0)
     std = np.nanstd(raw[:t_train], axis=0)
@@ -179,6 +192,8 @@ def crit_value(r: dict, crit: str, mult: float = 1.0) -> float:
     """The value minimised: production BIC, or one of the declared offline alternatives. `mult` scales the penalty part only (criteria: how much heavier would the penalty have to be)."""
     k, ll, npar = r["k"], r["ll"], r["n_params"]
     if crit == "bic":
+        if mult == 1.0 and "bic" in r:
+            return float(r["bic"])                                              # exactly the production value (`model.bic`)
         return -2.0 * ll + mult * npar * math.log(max(r["n_obs"], 1))
     if crit == "bic_cells":
         return -2.0 * ll + mult * npar * math.log(max(r["n_cells"], 1))
