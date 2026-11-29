@@ -1,0 +1,3 @@
+CONTROL (unmutated, 2 named tests, same run): PASSED: all named tests pass unmutated
+M36 the eigenvalues are not floored: CAUGHT
+1/1 caught
