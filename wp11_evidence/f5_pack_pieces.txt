@@ -1,0 +1,13 @@
+WP11 F5 pack R3b (criteria Part 2c, exploratory): geometry of the two fitted K = 4 states that share a planted regime, easy users; reference: cutting one standard-normal direction into equal halves gives 1.6 between the half-means
+user | split planted regime | larger/smaller piece days | D_diag (engine metric) | D_full (pooled within-run covariance) | share of the difference in the 4 leading within-run axes (random = 0.33) | |cos| with the leading axis
+easy/kolkata/seed001 | 0 | 30/27 | 7.09 | 2.55 | 0.93 | 0.91
+easy/kolkata/seed002 | 0 | 38/36 | 5.49 | 2.00 | 0.95 | 0.93
+easy/kolkata/seed003 | 0 | 29/24 | 6.78 | 2.52 | 0.91 | 0.91
+easy/kolkata/seed004 | 1 | 43/34 | 5.95 | 1.74 | 1.00 | 1.00
+easy/kolkata/seed005 | 0 | 40/19 | 5.85 | 2.66 | 0.95 | 0.92
+easy/kolkata/seed006 | 0 | 43/27 | 7.20 | 2.46 | 0.92 | 0.95
+easy/kolkata/seed007 | 0 | 29/18 | 8.21 | 3.04 | 0.88 | 0.93
+easy/kolkata/seed008 | 0 | 46/29 | 7.10 | 2.47 | 0.92 | 0.92
+easy/kolkata/seed009 | 0 | 47/23 | 6.64 | 2.36 | 0.93 | 0.94
+easy/kolkata/seed010 | 2 | 33/23 | 6.28 | 2.28 | 0.97 | 0.80
+MEDIAN over 10 users | | | 6.71 | 2.46 | 0.93 | 0.93

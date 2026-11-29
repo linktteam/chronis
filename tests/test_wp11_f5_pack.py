@@ -506,3 +506,45 @@ def test_the_absence_rules_follow_the_declared_thresholds(tmp_path):
     make(tmp_path / "skew", skewed)
     b2 = [ln for ln in P.analyze(str(tmp_path / "skew"), base).splitlines() if ln.startswith("(b1)")][0]
     assert "PRESENT (an arm would be needed; not run)" in b2
+
+
+def test_pair_geometry_distinguishes_a_cut_through_a_correlated_cloud_from_a_separate_regime():
+    F = 12
+    rng = np.random.default_rng(4)
+    Q, _ = np.linalg.qr(rng.normal(size=(F, F)))
+    lam = np.array([8.0, 2.0, 1.0, 0.5] + [0.05] * 8)
+    C = (Q * lam) @ Q.T
+    pc1 = Q[:, 0]
+    var = np.diag(C)
+    mu = np.zeros(F)
+    g = P.pair_geometry(mu + 0.8 * np.sqrt(lam[0]) * pc1, mu - 0.8 * np.sqrt(lam[0]) * pc1, var, var, C)            # halves of a Gaussian cut along its leading axis
+    assert g["d_full"] == pytest.approx(1.6, abs=1e-9) and g["cos_pc1"] == pytest.approx(1.0, abs=1e-9) and g["span_share"] == pytest.approx(1.0, abs=1e-9)
+    assert g["d_diag"] > g["d_full"]                                                                                 # the engine's metric overcounts a move along a correlated axis
+    far = P.pair_geometry(mu + 5.0 * Q[:, 11], mu - 5.0 * Q[:, 11], var, var, C)                                       # along a tiny-variance axis: far apart in the pooled metric
+    assert far["d_full"] > 40 and far["span_share"] < 1e-9 and far["cos_pc1"] < 1e-9
+    d = np.zeros(F)
+    d[0] = 3.0
+    flat = P.pair_geometry(d, np.zeros(F), np.full(F, 2.0), np.full(F, 4.0), np.eye(F))
+    assert flat["d_diag"] == pytest.approx(3.0 / np.sqrt(3.0)) and flat["d_full"] == pytest.approx(3.0)              # variances are averaged: (2 + 4) / 2 = 3
+    assert flat["span_share"] in (pytest.approx(0.0), pytest.approx(1.0))
+    sp = P.pair_geometry(np.arange(F, dtype=float), np.zeros(F), np.ones(F), np.ones(F), np.diag(np.arange(1.0, F + 1)))
+    assert 0.0 < sp["span_share"] < 1.0 and sp["span_share"] == pytest.approx(sum(i * i for i in range(8, 12)) / sum(i * i for i in range(12)))   # the 4 leading axes of a diagonal C are the last 4 coordinates
+
+
+def test_pieces_report_names_the_split_pair_and_reads_the_means_of_the_right_states(tmp_path):
+    reg = np.repeat([0, 1, 2], 50)
+    X, _ = _planted_data(T=150, runs=((0, 50, 0), (50, 100, 1), (100, 150, 2)))
+    uid = P.USERS[0]
+    make_pack(tmp_path, uid=uid, X=X, reg=reg, opa_k=4, T=150)
+    states = [0] * 50 + [1] * 25 + [3] * 25 + [2] * 50                                   # planted 1 (50 days) is cut into fitted 1 (25) and 3 (25): equal halves (a tie in size goes to the higher state index; the distance does not depend on which is called larger)
+    rec = _rec(uid, "FULL", [100, 90, 80, 85, 95], states=states)
+    rec["per_k"]["4"]["mu"] = [[0.0] * 3, [1.0, 0.0, 0.0], [5.0] * 3, [-1.0, 0.0, 0.0]]
+    rec["per_k"]["4"]["var"] = [[1.0] * 3, [1.0] * 3, [1.0] * 3, [1.0] * 3]
+    rec["per_k"]["4"]["eff"] = [50.0, 25.0, 50.0, 25.0]
+    text = P.pieces_report(str(tmp_path), [rec])
+    line = [ln for ln in text.splitlines() if ln.startswith(uid)][0]
+    assert "| 1 | 25/25 |" in line and "| 2.00 |" in line                                    # means (1,0,0) and (-1,0,0): distance 2 in the unit-variance metric
+    assert "MEDIAN over 1 users" in text
+    clean = _rec(uid, "FULL", [100, 90, 80, 85, 95], states=[0] * 50 + [1] * 50 + [2] * 50)
+    assert f"{uid} | no planted regime is split" in P.pieces_report(str(tmp_path), [clean])
+    assert P.pieces_report(str(tmp_path), [rec], tier="hard").count("\n") == 2         # no hard user in the records: the header only

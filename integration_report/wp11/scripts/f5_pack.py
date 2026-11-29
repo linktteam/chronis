@@ -7,6 +7,7 @@ Study use only; nothing in `backbone/` is changed. DIAGNOSIS ONLY: no number fro
   identity  PYTHONPATH=. python f5_pack.py identity PACK_ROOT FITS.jsonl OUT.json     (calls `fit_hssm` exactly as fit.json `engine_call` on four users and compares with the per-K records)
   describe  PYTHONPATH=. python f5_pack.py describe PACK_ROOT OUT.txt                  (criteria D1: descriptive diagnostics on the data against the planted regimes; no fit)
   analyze   PYTHONPATH=. python f5_pack.py analyze PACK_ROOT FITS.jsonl OUT.txt        (criteria R1, R2, R3)
+  pieces    PYTHONPATH=. python f5_pack.py pieces PACK_ROOT FITS.jsonl OUT.txt         (criteria Part 2c, R3b, exploratory: the geometry of the split pair of the easy users)
 
 One job = one user and one set. FULL = all rows (opa's data); SPLIT = the first 120 rows as train and the last 30 as test (frozen parameters, forward filter over all rows). For K = 2..6 the production restart loop
 `fit_with_random_restarts` with the engine settings of fit.json (10 initialisations, 200 iterations, Dmax 45, base seed 0 + 1000 K, the pack's calendar-day timestamps)."""
@@ -362,8 +363,46 @@ def split_report(planted: np.ndarray, fitted: np.ndarray, K: int) -> dict:
                     seg_runs.append(int(((np.diff(np.concatenate([[0], f])) == 1)).sum()))
                 start = i
         out.update(split_planted=int(p), larger_piece_share=sizes[0][0] / total if total else float("nan"), smaller_piece_days=sizes[-1][0], smaller_piece_state=int(small),
-                   max_runs_per_segment=max(seg_runs) if seg_runs else 0)
+                   larger_piece_state=int(sizes[0][1]), max_runs_per_segment=max(seg_runs) if seg_runs else 0)
     return out
+
+
+def pair_geometry(mu_a, mu_b, var_a, var_b, C: np.ndarray, n_top: int = 4) -> dict:
+    """Criteria Part 2c (R3b): the geometry of two fitted states that share a planted regime. `d_diag` = the distance between the means in the engine's metric (squared differences over the mean of the two fitted variances,
+    summed, square-rooted); `d_full` = the Mahalanobis distance of the mean difference under the pooled within-run covariance C; `span_share` = the share of the squared difference in the span of the `n_top` leading
+    eigenvectors of C (a random direction has n_top / F); `cos_pc1` = the absolute cosine of the difference with the leading eigenvector."""
+    d = np.asarray(mu_a, dtype=float) - np.asarray(mu_b, dtype=float)
+    v = (np.asarray(var_a, dtype=float) + np.asarray(var_b, dtype=float)) / 2.0
+    lam, V = np.linalg.eigh(C)
+    top = V[:, -n_top:]
+    nrm = float(np.sum(d ** 2))
+    return dict(d_diag=float(np.sqrt(np.sum(d ** 2 / v))), d_full=float(np.sqrt(d @ np.linalg.solve(C, d))), span_share=float(np.sum((top.T @ d) ** 2) / nrm), cos_pc1=float(abs(V[:, -1] @ d) / np.sqrt(nrm)))
+
+
+def pieces_report(root: str, recs: list, tier: str = "easy") -> str:
+    """R3b for the K = 4 FULL fits of the users of one tier whose fitted states split a planted regime."""
+    full = {r["job"]["user"]: r for r in recs if r.get("ok") and r["job"]["mode"] == "FULL" and r["job"].get("arm", "N") == "N"}
+    lines = [f"WP11 F5 pack R3b (criteria Part 2c, exploratory): geometry of the two fitted K = 4 states that share a planted regime, {tier} users; reference: cutting one standard-normal direction into equal halves gives 1.6 between the half-means",
+             "user | split planted regime | larger/smaller piece days | D_diag (engine metric) | D_full (pooled within-run covariance) | share of the difference in the 4 leading within-run axes (random = 0.33) | |cos| with the leading axis"]
+    rows = []
+    for uid in USERS:
+        if uid not in full or not uid.startswith(tier):
+            continue
+        u = load_user(root, uid)
+        r4 = full[uid]["per_k"]["4"]
+        rep = split_report(u["regimes"], np.asarray(r4["states"]), 4)
+        if "split_planted" not in rep:
+            lines.append(f"{uid} | no planted regime is split")
+            continue
+        a, b = rep["larger_piece_state"], rep["smaller_piece_state"]
+        C, _ = pooled_within_cov(u["X"], u["regimes"])
+        g = pair_geometry(r4["mu"][a], r4["mu"][b], r4["var"][a], r4["var"][b], C)
+        rows.append(g)
+        lines.append(f"{uid} | {rep['split_planted']} | {round(r4['eff'][a])}/{round(r4['eff'][b])} | {g['d_diag']:.2f} | {g['d_full']:.2f} | {g['span_share']:.2f} | {g['cos_pc1']:.2f}")
+    if rows:
+        med = {k: statistics.median(r[k] for r in rows) for k in rows[0]}
+        lines.append(f"MEDIAN over {len(rows)} users | | | {med['d_diag']:.2f} | {med['d_full']:.2f} | {med['span_share']:.2f} | {med['cos_pc1']:.2f}")
+    return "\n".join(lines) + "\n"
 
 
 def rel_diff(a: float, b: float) -> float:
@@ -559,6 +598,11 @@ def main(argv: list) -> int:
     if len(argv) == 4 and argv[1] == "describe":
         text = describe_report(argv[2])
         Path(argv[3]).write_text(text)
+        print(text)
+        return 0
+    if len(argv) == 5 and argv[1] == "pieces":
+        text = pieces_report(argv[2], load_records(argv[3]))
+        Path(argv[4]).write_text(text)
         print(text)
         return 0
     if len(argv) == 5 and argv[1] == "analyze":
