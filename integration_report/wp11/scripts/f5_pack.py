@@ -85,13 +85,17 @@ def fit_pack_k(X_train: np.ndarray, X_all: np.ndarray, t_train: int, day_missing
         return rec
     n_present = count_present_sessions(X_train)
     n_obs = n_present if n_present > 0 else X_train.shape[0]
+    # production order (`select_k_by_bic`): BIC and log-likelihood are read from the fitted model BEFORE any forward pass, because `_forward_backward` re-evaluates and
+    # overwrites `log_likelihood_` (model.py: `self.log_likelihood_ = ...`), which differs from the EM value in the last digit (WP11 Part 2d: found by the `fit_hssm` identity check)
+    bic_prod = float(model.bic(n_observations=n_obs))
+    ll_prod = float(model.log_likelihood_)
     cr = model.collapse_report_
     sep, _ = pairwise_separation(np.asarray(model.mu), np.asarray(model.var))
     held, n_days, finite = (float("nan"), 0, False)
     if heldout:
         held, n_days, finite = D.test_mean(D.baseline_increments(model, X_all), t_train, day_missing)
     post, _, _ = model._forward_backward(X_train)
-    rec.update(ok=True, bic=float(model.bic(n_observations=n_obs)), ll=float(model.log_likelihood_), n_params=int(model.n_params()), n_obs=int(n_obs), n_cells=int((~np.isnan(X_train)).sum()),
+    rec.update(ok=True, bic=bic_prod, ll=ll_prod, n_params=int(model.n_params()), n_obs=int(n_obs), n_cells=int((~np.isnan(X_train)).sum()),
                n_converged=int(sum(1 for r in run_log if r["converged"])), conv_rate=float(model.convergence_rate_), min_eff=float(cr["min_effective_days"]), collapsed=bool(cr["collapsed"]),
                n_var_floor=int(cr["n_variance_at_floor"]), min_sep=float(sep), heldout=held, n_test_days=int(n_days), heldout_finite=bool(finite), eff=[float(x) for x in cr["effective_days"]],
                states=[int(s) for s in np.argmax(post, axis=1)], mu=np.asarray(model.mu).tolist(), var=np.asarray(model.var).tolist(),
