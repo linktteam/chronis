@@ -24,6 +24,7 @@ from backbone.hssm.config import DEFAULT_FIT_CONFIG, HSSMFitConfig, DEFAULT_COLD
 from backbone.hssm.config import BASELINE_VARIANCE_FLOOR, COLLAPSE_MIN_EFFECTIVE_DAYS, RESTART_EPSILON_NATS, RESTART_SAME_ARI
 from backbone.hssm.fit_stability import assess_consensus, not_assessed
 from backbone.hssm.gating import ColdStartError, count_present_sessions
+from backbone.hssm.variants import BASELINE_VARIANTS, prepare_variant, require_known_model_type
 
 if TYPE_CHECKING:     # the prototype module is imported lazily, only when a shared prior is passed: the default path never loads it
     from backbone.hssm.shrinkage import SharedPrior
@@ -189,10 +190,12 @@ def fit_with_random_restarts(
     verbose: bool = False,
     bypass_init_gate: bool = False,
     timestamps: np.ndarray | None = None,
+    model_cls: type | None = None,
 ) -> tuple[GaussianHSMM, list[dict]]:
     """Fit with >= n_init random initializations, return the converged run
     with highest log-likelihood, canonicalized via the MP-02 label-switching
-    fix. run_log records every attempt for auditability."""
+    fix. run_log records every attempt for auditability.
+    model_cls (WP11, default None = GaussianHSMM): an opt-in engine variant's model class (`variants.fixed_dwell_class`)."""
     if not bypass_init_gate:
         if n_init < 10:
             raise ValueError("Directive Day 8 requires a HARD MINIMUM of 10 random initializations.")
@@ -211,8 +214,8 @@ def fit_with_random_restarts(
     converged_records: list[dict] = []
 
     for i in range(n_init):
-        model = GaussianHSMM(n_regimes=n_regimes, n_features=n_features,
-                              max_duration=max_duration, seed=base_seed + i)
+        model = (model_cls or GaussianHSMM)(n_regimes=n_regimes, n_features=n_features,
+                                            max_duration=max_duration, seed=base_seed + i)
         if timestamps is not None:
             model.fit(X, n_iter=n_iter, verbose=False, timestamps=timestamps)
         else:
@@ -430,6 +433,7 @@ def select_k_by_bic(
     verbose: bool = False,
     bypass_init_gate: bool = False,
     timestamps: np.ndarray | None = None,
+    model_cls_for_k=None,
 ) -> tuple[GaussianHSMM, dict]:
     """Fit each candidate K with the full random-restart harness, select by
     BIC only — never because a K 'gives more interesting regimes'.
@@ -460,6 +464,7 @@ def select_k_by_bic(
                 X, n_regimes=k, n_features=n_features, n_init=n_init, n_iter=n_iter,
                 max_duration=max_duration, base_seed=base_seed + k * 1000, verbose=False,
                 bypass_init_gate=bypass_init_gate, timestamps=timestamps,
+                model_cls=model_cls_for_k(k) if model_cls_for_k is not None else None,
             )
             if not model.converged_:
                 raise InternalStateError("Selected model is not marked as converged")
@@ -1032,6 +1037,7 @@ def fit_hssm(
         raise ValueError("Feature count must be strictly greater than zero (F > 0)")
 
     n_features = X.shape[1]
+    require_known_model_type(model_type)                      # WP11: an unknown engine name is refused (it used to fall through to the baseline)
 
     if timestamps is not None:
         validate_timestamps_days(timestamps, X.shape[0])      # WP6 item 1: first, so a malformed argument raises ValueError even for a too-short record
@@ -1237,6 +1243,10 @@ def fit_hssm(
         return dual_result
 
     # --- Baseline Model Fitting Branch ---
+    variant_meta = None
+    cls_for_k = None
+    if model_type in BASELINE_VARIANTS:                      # WP11 F5 opt-in variants; the default "baseline" path below is unchanged
+        X, cls_for_k, variant_meta = prepare_variant(model_type, X, timestamps, max_duration)
     model, report = select_k_by_bic(
         X,
         n_features=n_features,
@@ -1247,6 +1257,7 @@ def fit_hssm(
         base_seed=random_seed or 0,
         bypass_init_gate=allow_fast_test_fit,
         timestamps=timestamps,
+        model_cls_for_k=cls_for_k,
     )
 
     if timestamps is not None:
@@ -1300,6 +1311,8 @@ def fit_hssm(
         "collapse": getattr(model, "collapse_report_", None),
         "guard_repairs": list(getattr(model, "guard_repairs_", [])),
     }
+    if variant_meta is not None:                             # recorded only for an opt-in variant: the default metadata is unchanged
+        convergence_metadata["engine_variant"] = variant_meta
 
     # Collect warnings and limitations
     result_warnings = []
@@ -1318,7 +1331,7 @@ def fit_hssm(
         model=model,
         # Identity
         user_id=user_id,
-        model_identity=model.model_identity,
+        model_identity=variant_meta["name"] if variant_meta is not None else model.model_identity,
         model_family=model.model_family,
         model_capability=model.model_capability,
         is_baseline_model=model.is_baseline_model,

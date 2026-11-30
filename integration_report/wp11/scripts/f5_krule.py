@@ -121,7 +121,7 @@ def pack(root, fits, rule, out):
             tf.append(sc["op_f"])
         n3 = ks.count(3)
         lo, hi = wilson(n3, len(ks))
-        L.append(f"{tier}: selected K " + ", ".join(f"{k}: {ks.count(k)}" for k in RANGE if ks.count(k)) + f"; planted K = 3 in {n3} of {len(ks)} (Wilson 95% {lo:.2f} to {hi:.2f})")
+        L.append(f"{tier}: selected K " + ", ".join(f"{k}: {ks.count(k)}" for k in RANGE if ks.count(k)) + f"; planted K = 3 in {n3} of {len(ks)} (Wilson 95% {max(lo, 0.0):.2f} to {min(hi, 1.0):.2f})")
         L.append(f"   macro-F1 at the selected K: median {np.median(f1):.3f} mean {np.mean(f1):.3f} (min {min(f1):.3f}); transitions precision {F._med(tp):.2f} recall {F._med(tr):.2f} false/100d {F._med(tf):.1f}")
         L.append("   per user K / F1: " + "; ".join(f"{u[-3:]} {k}/{f:.2f}" for u, k, f in zip(uids, ks, f1)))
     open(out, "w").write("\n".join(L) + "\n")
