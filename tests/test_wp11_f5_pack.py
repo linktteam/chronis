@@ -429,7 +429,7 @@ def test_apply_arm_and_the_longest_planted_run():
     with pytest.raises(ValueError, match="unknown arm"):
         P.apply_arm("Z", X, reg)
     assert P.longest_run(np.array([0, 0, 1, 1, 1, 0])) == 3 and P.longest_run(np.array([5])) == 1 and P.longest_run(np.array([0, 1, 0, 1])) == 1 and P.longest_run(np.zeros(7, dtype=int)) == 7
-    assert P.DMAX == 45 and P.EIG_FLOOR == 1e-10 and P.ARMS == ("N", "Q", "R", "DW", "B1")              # DW and B1: the label-free prototypes of Part 3a and 3b
+    assert P.DMAX == 45 and P.EIG_FLOOR == 1e-10 and P.ARMS == ("N", "Q", "R", "DW", "B1", "B1TF", "B1PI")              # DW, B1 and the Part 3d candidates: label-free
 
 
 def test_the_arm_key_is_only_in_the_jobs_of_an_arm():

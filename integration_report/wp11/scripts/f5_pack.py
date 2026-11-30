@@ -45,7 +45,7 @@ IDENTITY_USERS = ("easy/kolkata/seed001", "easy/kolkata/seed002", "hard/kolkata/
 MIN_RUN = 12                                              # D1: planted runs shorter than this are not used
 SLOPE_T, ANOVA_P, SKEW_ABS, KURT_ABS, CORR_ABS = 3.0, 0.01, 0.5, 1.0, 0.7                      # D1 descriptive thresholds (criteria Part 2)
 EXACT = 1e-9                                              # "identical" in R1: relative difference at most this
-ARMS = ("N", "Q", "R", "DW", "B1")                     # DW = the label-free prototype DW1 (Part 3a); Q and R use planted labels (diagnosis only)
+ARMS = ("N", "Q", "R", "DW", "B1", "B1TF", "B1PI")    # B1TF / B1PI: Part 3d candidates (label-free)                     # DW = the label-free prototype DW1 (Part 3a); Q and R use planted labels (diagnosis only)
 INDEP_R = 0.5                                             # arm R: a feature is kept when |r| with every kept feature is at most this (criteria Part 2b)
 EIG_FLOOR = 1e-10                                         # arm Q: eigenvalues are floored at this times the largest
 DMAX = 45                                                 # (c): a planted run longer than this would be truncated by the duration model
@@ -117,8 +117,8 @@ def fit_job(job: dict) -> dict:
             X, kept = apply_arm(arm, u["X"], u["regimes"])
             ts, dm = u["ts"], u["day_missing"]
             n_init, n_iter, bypass = int(job.get("n_init", N_INIT)), int(job.get("n_iter", N_ITER)), bool(job.get("bypass", False))
-            if job["mode"] == "FULL" and arm == "B1":
-                per_k = b1_per_k(X, dm, ts, n_init, n_iter, bypass)
+            if job["mode"] == "FULL" and arm in ("B1", "B1TF", "B1PI"):
+                per_k = b1_per_k(X, dm, ts, n_init, n_iter, bypass, candidate=None if arm == "B1" else arm)
             elif job["mode"] == "FULL":
                 per_k = {str(K): fit_pack_k(X, X, len(X), dm, ts, K, n_init, n_iter, bypass=bypass, heldout=False) for K in K_RANGE}
             elif job["mode"] == "SPLIT":
@@ -208,7 +208,7 @@ def independent_subset(X: np.ndarray, regimes: np.ndarray, r_max: float = INDEP_
     return kept
 
 
-def b1_per_k(X, dm, ts, n_init, n_iter, bypass) -> dict:
+def b1_per_k(X, dm, ts, n_init, n_iter, bypass, candidate=None) -> dict:
     """Part 3b: the dwell law fixed from the persistence time scale of the (DW1) input; without a time scale the plain fit is kept and marked."""
     import f5_b1 as B
     tau = B.persistence_tau(X)
@@ -219,8 +219,18 @@ def b1_per_k(X, dm, ts, n_init, n_iter, bypass) -> dict:
             rec.update(b1_applied=False, b1_tau=None)
         else:
             D = B.mean_dwell(tau, K, MAX_DURATION)
-            with B.model_class(B.fixed_dwell_class(D)):
-                rec = fit_pack_k(X, X, len(X), dm, ts, K, n_init, n_iter, bypass=bypass, heldout=False)
+            n_init_k = n_init
+            if candidate is None:
+                cls = B.fixed_dwell_class(D)
+            else:                                                     # Part 3d candidates
+                import f5_hq as HQ
+                if candidate == "B1PI":
+                    n_init_k = n_init + 1
+                    cls = HQ.pi_class(D, X, special_seed=BASE_SEED + K * 1000 + n_init)
+                else:
+                    cls = HQ.full_cov_class(D, candidate[2:])
+            with B.model_class(cls):
+                rec = fit_pack_k(X, X, len(X), dm, ts, K, n_init_k, n_iter, bypass=bypass, heldout=False)
             rec.update(b1_applied=True, b1_tau=tau, b1_dwell=D)
         out[str(K)] = rec
     return out
@@ -235,7 +245,7 @@ def apply_arm(arm: str, X: np.ndarray, regimes: np.ndarray) -> tuple:
     if arm == "R":
         kept = independent_subset(X, regimes)
         return X[:, kept], kept
-    if arm in ("DW", "B1"):                                           # label-free: `regimes` is not used (B1 fits the DW1 input with a fixed dwell law, Part 3b)
+    if arm in ("DW", "B1", "B1TF", "B1PI"):                           # label-free: `regimes` is not used (B1 fits the DW1 input with a fixed dwell law, Part 3b)
         from f5_dw import diff_whiten
         return diff_whiten(X)[0], None
     raise ValueError(f"unknown arm {arm!r}")
