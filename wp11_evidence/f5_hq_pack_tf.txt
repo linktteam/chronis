@@ -1,0 +1,11 @@
+WP11 F5: the one pack check of K rule BIC on the B1TF fits (FULL). 20 development users; not an acceptance result.
+Metric: macro-F1 one-to-one; macro-F1 and transitions computed as opa's eval/metrics.py (identical on every pack record, f5_opa_check.txt).
+
+easy: selected K 3: 10; planted K = 3 in 10 of 10 (Wilson 95% 0.72 to 1.00)
+   macro-F1 at the selected K: mean 1.000 (95% bootstrap 1.000 to 1.000), median 1.000, min 1.000; transitions precision 1.00 recall 1.00 false/100d 0.0
+   per user K / F1: 001 3/1.00; 002 3/1.00; 003 3/1.00; 004 3/1.00; 005 3/1.00; 006 3/1.00; 007 3/1.00; 008 3/1.00; 009 3/1.00; 010 3/1.00
+   macro-F1 with K = 3 (planted): mean 1.000 (95% bootstrap 1.000 to 1.000), median 1.000
+hard: selected K 2: 10; planted K = 3 in 0 of 10 (Wilson 95% 0.00 to 0.28)
+   macro-F1 at the selected K: mean 0.524 (95% bootstrap 0.497 to 0.546), median 0.529, min 0.430; transitions precision 0.55 recall 0.68 false/100d 2.4
+   per user K / F1: 001 2/0.53; 002 2/0.52; 003 2/0.54; 004 2/0.52; 005 2/0.43; 006 2/0.53; 007 2/0.54; 008 2/0.58; 009 2/0.56; 010 2/0.48
+   macro-F1 with K = 3 (planted): mean 0.768 (95% bootstrap 0.662 to 0.861), median 0.825
