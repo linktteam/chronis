@@ -1,0 +1,5 @@
+WP11 F5 Part 3d D2 (planted labels: diagnosis only). B1 at K = 3, hard users of the planted-K = 3 cells of my generator.
+
+planted start higher in 4, lower in 8 of 12 -> MODEL PREFERS SWITCHING
+median macro-F1: restart best 0.933, planted start 0.937
+per user (arm user: ll restart / planted start; F1 restart / planted start): A12001: -1076.8/-1076.5; 0.87/0.80; A12002: -1059.5/-1060.5; 0.97/1.00; A12003: -1121.3/-1126.4; 0.74/0.86; A12004: -1039.5/-1039.5; 0.98/0.98; A12005: -1065.4/-1065.4; 0.84/0.84; A12006: -1035.0/-1035.0; 0.95/0.95; B12002: -859.3/-859.3; 1.00/1.00; B12001: -929.1/-929.0; 0.90/0.84; B12003: -941.5/-941.5; 1.00/1.00; B12004: -918.3/-918.3; 0.98/0.98; B12005: -951.9/-951.9; 0.92/0.93; B12006: -906.9/-906.9; 0.88/0.88
