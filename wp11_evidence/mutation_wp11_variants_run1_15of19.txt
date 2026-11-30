@@ -1,0 +1,21 @@
+CONTROL (unmutated, 9 named tests, same run): PASSED: all named tests pass unmutated
+V01 an unknown name is accepted: CAUGHT
+V02 fit_hssm does not check the name: CAUGHT
+V03 differences of rows, not calendar days: SURVIVED
+V04 no robust step: CAUGHT
+V05 no shrinkage: CAUGHT
+V06 partially missing rows kept: SURVIVED
+V07 eigenvalue floor removed: SURVIVED
+V08 dwell formula without K: CAUGHT
+V09 a positive slope gives a time scale: SURVIVED
+V10 EM updates the dwell: CAUGHT
+V11 BIC counts the dwell parameters: CAUGHT
+V12 the identity string of the fixed-dwell model: CAUGHT
+V13 DW1 identity not recorded: CAUGHT
+V14 metadata recorded for the baseline too: CAUGHT
+V15 the variant classes are not passed to the restarts: CAUGHT
+V16 the restart loop ignores model_cls: CAUGHT
+V17 the fallback still fixes a dwell: CAUGHT
+V18 dw1 does not transform: CAUGHT
+V19 the variants are not applied: CAUGHT
+15/19 caught

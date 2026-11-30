@@ -1,4 +1,4 @@
-CONTROL (unmutated, 23 named tests, same run): PASSED: all named tests pass unmutated
+CONTROL (unmutated, 22 named tests, same run): PASSED: all named tests pass unmutated
 P01 differences ignore absent rows: CAUGHT
 P02 differences ignore the fitting rows: CAUGHT
 P03 differences of non-consecutive rows: CAUGHT
@@ -27,11 +27,11 @@ P25 B1 autocorrelation without the pairs mask: CAUGHT
 P26 P2 tolerance 2: CAUGHT
 P27 P2 equal counts are HELPS: CAUGHT
 P28 opa hold of 2: CAUGHT
-P29 opa: a return to the confirmed label counts: CAUGHT
-P30 opa: the first label counts as a transition: CAUGHT
+P29 opa: a change into no label counts: CAUGHT
+P30 opa: a short run at the end of the record counts: CAUGHT
 P31 opa: runs over all days, not observed ones: CAUGHT
 P32 opa: tolerance 4: CAUGHT
 P33 opa: matched counted without the distance check: CAUGHT
 P34 opa: many-to-one matching: CAUGHT
-P35 opa: precision zero when nothing predicted: CAUGHT
+P35 opa: precision undefined when nothing predicted: CAUGHT
 35/35 caught

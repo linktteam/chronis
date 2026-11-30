@@ -123,3 +123,26 @@ def test_the_restart_loop_builds_the_given_model_class():
     assert isinstance(model, cls)
     model2, _ = fit_with_random_restarts(X, n_regimes=2, n_features=6, n_init=2, n_iter=20, bypass_init_gate=True)
     assert type(model2).__name__ == "GaussianHSMM"
+
+
+def test_dw1_with_timestamps_differs_only_where_the_calendar_has_a_gap():
+    X, _ = _data(4)
+    ts = np.arange(150.0)
+    _, W0 = V.dw1_transform(X, ts)                                       # contiguous calendar: the same as rows
+    _, W1 = V.dw1_transform(X)
+    assert np.array_equal(W0, W1)
+    tsg = ts.copy()
+    tsg[75:] += 10                                                       # a gap: the pair across it is not a pair of consecutive days
+    _, W2 = V.dw1_transform(X, tsg)
+    assert not np.array_equal(W1, W2)
+
+
+def test_whitening_floors_a_near_zero_eigenvalue():
+    Wm = V.whitening_matrix(np.diag([1.0, 1e-12]))
+    assert np.isfinite(Wm).all() and Wm[1, 1] == pytest.approx(1 / np.sqrt(V.EIG_FLOOR)) and Wm[0, 0] == pytest.approx(1.0)
+
+
+def test_a_growing_autocorrelation_gives_no_time_scale(monkeypatch):
+    X, _ = _data(6)
+    monkeypatch.setattr(V, "_autocorr", lambda z, h: 0.1 + 0.02 * h)
+    assert V.persistence_tau(V.dw1_transform(X)[0]) is None
