@@ -96,13 +96,13 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple:
     return c - h, c + h
 
 
-def pack(root, fits, rule, out):
+def pack(root, fits, rule, out, arm="B1"):
     import f5_forced_k as F
     import f5_pack as P
     recs = [json.loads(line) for line in open(fits)]
     R = rules()
-    assert rule in R and rule != "BIC", rule
-    L = [f"WP11 F5 Part 3c: the one pack check of the chosen K rule {rule} on the B1 fits (FULL). 20 development users; not an acceptance result.",
+    assert rule in R and (rule != "BIC" or arm != "B1"), rule
+    L = [f"WP11 F5: the one pack check of K rule {rule} on the {arm} fits (FULL). 20 development users; not an acceptance result.",
          "Metric: macro-F1 one-to-one; macro-F1 and transitions computed as opa's eval/metrics.py (identical on every pack record, f5_opa_check.txt).", ""]
     for tier in ("easy", "hard"):
         uids = [u for u in P.USERS if u.startswith(tier)]
@@ -111,7 +111,7 @@ def pack(root, fits, rule, out):
             u = P.load_user(root, uid)
             present = ~np.asarray(u["day_missing"], dtype=bool)
             reg = np.asarray(u["regimes"]).astype(int)
-            pk = next(r for r in recs if r.get("ok") and r["job"]["user"] == uid and r["job"]["mode"] == "FULL" and r["job"].get("arm", "N") == "B1")["per_k"]
+            pk = next(r for r in recs if r.get("ok") and r["job"]["user"] == uid and r["job"]["mode"] == "FULL" and r["job"].get("arm", "N") == arm)["per_k"]
             k = R[rule](pk)
             sc = F.score_method(np.asarray(pk[str(k)]["states"]), reg, present)
             ks.append(k)
@@ -125,9 +125,18 @@ def pack(root, fits, rule, out):
         m, blo, bhi = F.boot_mean_ci(f1)
         L.append(f"   macro-F1 at the selected K: mean {m:.3f} (95% bootstrap {blo:.3f} to {bhi:.3f}), median {np.median(f1):.3f}, min {min(f1):.3f}; transitions precision {F._med(tp):.2f} recall {F._med(tr):.2f} false/100d {F._med(tf):.1f}")
         L.append("   per user K / F1: " + "; ".join(f"{u[-3:]} {k}/{f:.2f}" for u, k, f in zip(uids, ks, f1)))
+        f3 = []
+        for uid in uids:
+            u = P.load_user(root, uid)
+            present = ~np.asarray(u["day_missing"], dtype=bool)
+            reg = np.asarray(u["regimes"]).astype(int)
+            pk = next(r for r in recs if r.get("ok") and r["job"]["user"] == uid and r["job"]["mode"] == "FULL" and r["job"].get("arm", "N") == arm)["per_k"]
+            f3.append(F.score_method(np.asarray(pk["3"]["states"]), reg, present)["f1_strict"])
+        m3, l3, h3 = F.boot_mean_ci(f3)
+        L.append(f"   macro-F1 with K = 3 (planted): mean {m3:.3f} (95% bootstrap {l3:.3f} to {h3:.3f}), median {np.median(f3):.3f}")
     open(out, "w").write("\n".join(L) + "\n")
     print(open(out).read())
 
 
 if __name__ == "__main__" and sys.argv[1] == "pack":
-    pack(*sys.argv[2:6])
+    pack(*sys.argv[2:7])
