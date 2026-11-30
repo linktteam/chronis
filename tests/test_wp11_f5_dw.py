@@ -212,9 +212,26 @@ def test_full_covariance_loglik_equals_the_gaussian_density_and_ignores_missing_
     m = HQ.full_cov_class(10.0, "RS")(n_regimes=2, n_features=6, max_duration=45, seed=0).fit(X, n_iter=10)
     Xm = X.copy()
     Xm[5] = np.nan
+    Xm[9, 2] = np.nan                                                    # a partially missing row: the marginal density of the observed features
     ll = m._emission_loglik(Xm)
     assert ll[5].tolist() == [0.0, 0.0]
     assert ll[7, 1] == pytest.approx(multivariate_normal(m.mu[1], m.cov[1]).logpdf(X[7]))
+    o = np.array([True, True, False, True, True, True])
+    assert ll[9, 0] == pytest.approx(multivariate_normal(m.mu[0][o], m.cov[0][np.ix_(o, o)]).logpdf(X[9][o]))
+
+
+def test_full_covariance_m_step_is_the_declared_shrinkage():
+    import f5_hq as HQ
+    X, _ = _sticky(5)
+    m = HQ.full_cov_class(10.0, "RS")(n_regimes=2, n_features=6, max_duration=45, seed=0)
+    m._init_params(X)
+    assert m.nu == 8.0 and np.allclose(m.target, np.diag(np.diag(np.cov(X.T))))
+    post = np.zeros((len(X), 2))
+    post[:75, 0] = 1.0
+    post[75:, 1] = 1.0
+    m._m_step(X, post, np.zeros((len(X), 2, 45)), np.zeros((2, 2)))
+    D = X[:75] - X[:75].mean(axis=0)
+    assert np.allclose(m.cov[0], (D.T @ D + 8.0 * m.target) / (75 + 8.0))
 
 
 def test_persistence_init_uses_smoothed_clusters_and_only_the_special_run():

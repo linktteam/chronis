@@ -74,6 +74,7 @@ def test_selected_k_skips_collapsed_and_unconverged():
 def test_kl_and_the_information_measure():
     assert PO.kl_diag(np.zeros(2), np.ones(2), np.zeros(2), np.ones(2)) == 0.0
     assert PO.kl_diag(np.zeros(1), np.ones(1), np.ones(1) * 2, np.ones(1)) == pytest.approx(2.0)
+    assert PO.kl_diag(np.zeros(1), np.ones(1), np.zeros(1), np.ones(1) * 4.0) == pytest.approx(0.5 * (np.log(4.0) + 0.25 - 1.0))
     labels = np.array([0] * 5 + [1] * 5 + [2] * 5)
     per_k = {"3": dict(ok=True, states=(labels[::-1] * 0 + np.array([2] * 5 + [0] * 5 + [1] * 5)).tolist(),
                        mu=[[1.0], [3.0], [0.0]], var=[[1.0], [1.0], [1.0]])}

@@ -1,7 +1,7 @@
-CONTROL (unmutated, 11 named tests, same run): PASSED: all named tests pass unmutated
+CONTROL (unmutated, 12 named tests, same run): PASSED: all named tests pass unmutated
 B01 tied covariance not tied: CAUGHT
 B02 covariance parameters counted per state for TF: CAUGHT
-B03 no shrinkage pseudo-count: SURVIVED
+B03 no shrinkage pseudo-count: CAUGHT
 B04 penalty not added to the monitored objective: CAUGHT
 B05 variances not synced to the covariance: SURVIVED
 B06 missing rows get a density: SURVIVED
@@ -14,3 +14,11 @@ B12 stored log-likelihood keeps the penalty: CAUGHT
 B13 means not shrunk: CAUGHT
 B14 user covariance ignored: CAUGHT
 B15 population ignored when the user has too few pairs: CAUGHT
+B16 M0 halved: CAUGHT
+B17 leave-one-out keeps the user: CAUGHT
+B18 population means left in DW1 units: CAUGHT
+B19 collapsed fits selectable: CAUGHT
+B20 information uses the largest KL: CAUGHT
+B21 KL without the variance ratio: CAUGHT
+B22 SHARED setting keeps per-user offsets: CAUGHT
+20/22 caught

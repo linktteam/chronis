@@ -18,6 +18,7 @@ T = "tests/test_wp11_f5_dw.py::"
 TP = "tests/test_wp11_f5_pop.py::"
 FC = T + "test_full_covariance_candidates_fit_keep_the_dwell_and_count_parameters"
 FLL = T + "test_full_covariance_loglik_equals_the_gaussian_density_and_ignores_missing_rows"
+SHRINK = T + "test_full_covariance_m_step_is_the_declared_shrinkage"
 PI = T + "test_persistence_init_uses_smoothed_clusters_and_only_the_special_run"
 MONO = TP + "test_prior_em_is_monotone_on_short_windows_and_reports_the_plain_loglik"
 PULL = TP + "test_prior_pulls_the_means_toward_the_population_on_few_days"
@@ -31,7 +32,7 @@ SETS = TP + "test_own_settings_share_or_differ_in_regime_shapes"
 MUT = [
     ("B01 tied covariance not tied", HQ, "                self.cov = np.stack([C] * self.K)", "                self.cov = np.stack([_floor((s + self.nu * self.target) / (n + self.nu)) for n, s in zip(n_k, S_k)])", [FC]),
     ("B02 covariance parameters counted per state for TF", HQ, "            cov = F * (F + 1) // 2 * (1 if self.cov_mode == \"TF\" else K)", "            cov = F * (F + 1) // 2 * K", [FC]),
-    ("B03 no shrinkage pseudo-count", HQ, "            self.nu = self.F + 2.0", "            self.nu = 0.0", [FC, FLL]),
+    ("B03 no shrinkage pseudo-count", HQ, "            self.nu = self.F + 2.0", "            self.nu = 0.0", [FC, FLL, SHRINK]),
     ("B04 penalty not added to the monitored objective", HQ, "            self.log_likelihood_ = float(self.log_likelihood_) + self._penalty()     # EM monitors the penalised objective", "            pass", [FC]),
     ("B05 variances not synced to the covariance", HQ, "            self.var = np.stack([np.diag(c).copy() for c in self.cov])\n            self._cov_by_mu", "            self._cov_by_mu", [FC]),
     ("B06 missing rows get a density", HQ, "            full = ~is_nan.any(axis=1)\n            partial", "            full = ~is_nan.all(axis=1)\n            partial", [FLL]),
@@ -51,7 +52,11 @@ MUT = [
     ("B20 information uses the largest KL", PO, "    k = min(kls)", "    k = max(kls)", [KL]),
     ("B21 KL without the variance ratio", PO, "    return float(0.5 * np.sum(np.log(v2 / v1) + (v1 + (m1 - m2) ** 2) / v2 - 1.0))", "    return float(0.5 * np.sum((v1 + (m1 - m2) ** 2) / v2 - 1.0))", [KL]),
     ("B22 SHARED setting keeps per-user offsets", PO, "        spec = IdentitySpec(n_regimes=3, sep_lo=mid, sep_hi=mid, sd_log_loading=0.0, sd_log_noise=0.0, offset_sd=0.0, ar=0.0)", "        spec = IdentitySpec(n_regimes=3, sep_lo=mid, sep_hi=mid, sd_log_loading=0.0, sd_log_noise=0.0, offset_sd=0.3, ar=0.0)", [SETS]),
-]
+] 
+# B06 (all-missing test for the full path) is judged EQUIVALENT: the full path then also takes the partially missing rows and gives them NaN, but the partial-row
+# loop that follows overwrites every partially missing row with its marginal density, so the output is identical. Kept and reported as an equivalent survivor.
+# B05 (variances not synced inside the M-step) is judged EQUIVALENT: every use of the variances goes through `_emission_loglik`, which calls `_sync_cov` first, and `fit`
+# syncs again at the end, so the in-step line only keeps the attribute tidy between steps. Kept and reported as an equivalent survivor.
 
 if __name__ == "__main__":
     only = os.environ.get("MUT_ONLY")

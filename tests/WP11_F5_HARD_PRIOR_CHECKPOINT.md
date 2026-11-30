@@ -51,7 +51,9 @@ Users with their own persistence time scale (B1 / B1 with the prior's blend), an
 
 ## 5. Tests and mutation
 
-MUTATION_PLACEHOLDER
+- **Tests (RUN, 3.12, pins):** the WP11 F5 test files `test_wp11_f5_forced.py`, `test_wp11_f5_pack.py`, `test_wp11_f5_dw.py`, `test_wp11_f5_pop.py`, `test_wp11_variants.py`: **117 passed**. No product code changed since export 5, so the full suite and the batteries of export 5 still describe the product code.
+- **Mutation** (`mutation_wp11_f5_b.py`, 22 mutants over the Part 3d candidates, the prior and the study helpers; caught only by the named test's own assertion; control passing in each run): run 1 **18 of 22** (`mutation_wp11_f5_b_run1_18of22.txt`; survivors B03 no shrinkage, B05 variance sync, B06 missing-row path, B21 KL variance term); tests added for B03 (the M-step equals the declared shrinkage), B06 (a partially missing row) and B21 (unequal variances); run 2 **20 of 22**, the two survivors judged **equivalent** (B05: every use of the variances re-syncs them from the covariance first; B06: the partial-row loop overwrites every partially missing row, so the output is identical).
+- **Not done in this checkpoint:** a single rerun of every older WP11 mutation set on this head (it is part of the final-head checks).
 
 ## 6. Owner decisions
 
