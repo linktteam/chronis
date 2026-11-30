@@ -1,0 +1,16 @@
+CONTROL (unmutated, 11 named tests, same run): PASSED: all named tests pass unmutated
+B01 tied covariance not tied: CAUGHT
+B02 covariance parameters counted per state for TF: CAUGHT
+B03 no shrinkage pseudo-count: SURVIVED
+B04 penalty not added to the monitored objective: CAUGHT
+B05 variances not synced to the covariance: SURVIVED
+B06 missing rows get a density: SURVIVED
+B07 log-determinant dropped: CAUGHT
+B08 persistence window not halved: CAUGHT
+B09 every run uses the persistence start: CAUGHT
+B10 prior component chosen after the update: CAUGHT
+B11 prior not in the monitored objective: CAUGHT
+B12 stored log-likelihood keeps the penalty: CAUGHT
+B13 means not shrunk: CAUGHT
+B14 user covariance ignored: CAUGHT
+B15 population ignored when the user has too few pairs: CAUGHT
