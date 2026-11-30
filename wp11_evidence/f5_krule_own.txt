@@ -1,0 +1,13 @@
+WP11 F5 Part 3c: K rules on the B1 fits of my own generator (development users 12001..12018; 18 per cell). Correct = selected K equals the planted K.
+
+rule | 2A | 2B | 3A | 3B | 4A | 4B | total | admissible
+BIC | 16 | 17 | 10 | 9 | 5 | 5 | 62 | (reference)
+H1 | 12 | 9 | 11 | 8 | 4 | 3 | 47 | no
+S1.0 | 11 | 15 | 10 | 10 | 7 | 6 | 59 | no
+S1.25 | 16 | 17 | 10 | 10 | 5 | 6 | 64 | yes
+S1.5 | 18 | 17 | 10 | 10 | 2 | 3 | 60 | no
+S2.0 | 18 | 17 | 7 | 6 | 2 | 2 | 52 | no
+S2.5 | 18 | 17 | 6 | 5 | 1 | 1 | 48 | no
+S3.0 | 18 | 17 | 5 | 4 | 0 | 0 | 44 | no
+
+WINNER (declared procedure): S1.25
