@@ -33,6 +33,7 @@ For comparison, B1 with BIC (Part 3b): easy 10 of 10, macro-F1 1.000; hard 0 of 
 - `fit_with_random_restarts(model_cls=None)` and `select_k_by_bic(model_cls_for_k=None)`: defaults build `GaussianHSMM` exactly as before.
 - **Bit-identity (RUN):** the 12 + 12 baseline batteries (`integration_report/wp9/scripts/a1_battery.py`, reference = clean export of the WP10B code head `36b39ee`, new = clean export of `aebcf71`): **fast PASS, full PASS**, 12 of 12 each, every fitted output, BIC, status field and restart_summary key identical (`wp11_evidence/battery_f5_variants_fast.txt`, `..._full.txt`).
 - **Product = study (RUN):** for easy seed 002, `fit_hssm(model_type="baseline+dw1+b1")` gives the study's time scale, `bic_by_k` equal for every K and identical day states (checked once; the batteries are the default-path proof).
+- **Full suite (RUN, 3.12, pins, at `5024de6`):** **1960 passed, 1 skipped (the F1 skip, unchanged), 5 xfailed (the five approved, unchanged)**, 33 min 15 s (`wp11_evidence/full_suite_f5_checkpoint.txt`).
 - **Tests:** `tests/test_wp11_variants.py`, 12 tests. **Mutation** (`mutation_wp11_variants.py`, 19 mutants): run 1 15 of 19 (3 missing tests added: timestamps gap, eigenvalue floor, growing autocorrelation); run 2 **18 of 19**, the survivor V06 judged **equivalent** (the whitening matrix is dense, so one missing feature already makes the whole row missing through the product; the explicit line only matters for a diagonal matrix). Control passed in each run.
 
 ## 3. My scorer against opa's `eval/metrics.py` (owner ruling 5)
