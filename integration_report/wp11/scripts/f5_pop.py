@@ -247,5 +247,79 @@ def main(argv):
     run_jobs(jobs, a.out, a.workers)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "run":
     main(sys.argv)
+
+
+# ---------------------------------------------------------------- the report (Part 3e readings)
+HELP, HURT = 0.02, -0.02
+
+
+def _boot(d):
+    import f5_forced_k as F
+    return F.boot_mean_ci(d)
+
+
+def report(fits: str, out: str) -> dict:
+    recs = {}
+    for line in open(fits):
+        r = json.loads(line)
+        if r.get("ok"):
+            recs[key(r["job"])] = r
+    scored = {k: score(r) for k, r in recs.items()}
+    settings = [s for s in ("SHARED", "HETERO", "PACK") if any(k[0] == s for k in recs)]
+    L = ["WP11 F5 Part 3e: population prior (B1P) against B1 (or N where B1 is unavailable), and the per-day information measure. Development data; metric = opa's code.", ""]
+    verdict = dict(helps=[], hurts=[])
+    for s in settings:
+        us = sorted({(k[1], recs[k]["job"]["stratum"]) for k in recs if k[0] == s})
+        L.append(f"=== {s} ({len(us)} users) ===")
+        L.append("prefix | B1 available | mean F1 at selected K: N / B1 / B1P | mean F1 at K=3: N / B1 / B1P | B1P - reference (95% bootstrap) | easy only | info KL min (nats/day) N / B1 / B1P | delay (days) N / B1 / B1P | own time scale B1 / B1P")
+        for d in PREFIXES:
+            row = {m: [scored.get((s, u, d, m)) for u, _ in us] for m in ("N", "B1", "B1P")}
+            if any(x is None for x in row["B1P"]):
+                L.append(f"{d} | (incomplete)")
+                continue
+            avail = [x is not None and x.get("available", False) for x in row["B1"]]
+
+            def mean_of(m, f):
+                v = [x[f] for x in row[m] if x is not None and x.get("available", False) and x.get(f) is not None]
+                return float(np.mean(v)) if v else float("nan")
+            diffs, diffs_easy = [], []
+            for (u, st), xn, xb, xp in zip(us, row["N"], row["B1"], row["B1P"]):
+                ref = xb if (xb is not None and xb.get("available", False)) else xn
+                if ref is None or ref.get("f1_sel") is None or xp.get("f1_sel") is None:
+                    continue
+                diffs.append(xp["f1_sel"] - ref["f1_sel"])
+                if st == "easy":
+                    diffs_easy.append(xp["f1_sel"] - ref["f1_sel"])
+            m, lo, hi = _boot(diffs)
+            me = float(np.mean(diffs_easy)) if diffs_easy else float("nan")
+
+            def info(mth, f):
+                v = [x["info"][f] for x in row[mth] if x is not None and x.get("available", False) and x.get("info")]
+                return float(np.median(v)) if v else float("nan")
+            own_b1 = sum(1 for (u, _), x in zip(us, row["B1"]) if x and x.get("available", False) and recs[(s, u, d, "B1")].get("tau") is not None)
+            own_p = sum(1 for (u, _) in us if recs.get((s, u, d, "B1P"), {}).get("own_tau"))
+            L.append(f"{d} | {sum(avail)}/{len(us)} | {mean_of('N', 'f1_sel'):.3f} / {mean_of('B1', 'f1_sel'):.3f} / {mean_of('B1P', 'f1_sel'):.3f} | "
+                     f"{mean_of('N', 'f1_k3'):.3f} / {mean_of('B1', 'f1_k3'):.3f} / {mean_of('B1P', 'f1_k3'):.3f} | {m:+.3f} ({lo:+.3f} to {hi:+.3f}) | {me:+.3f} | "
+                     f"{info('N', 'kl_min'):.2f} / {info('B1', 'kl_min'):.2f} / {info('B1P', 'kl_min'):.2f} | {info('N', 'delay'):.1f} / {info('B1', 'delay'):.1f} / {info('B1P', 'delay'):.1f} | {own_b1}/{len(us)} / {own_p}/{len(us)}")
+            if s in ("SHARED", "PACK") and d in (14, 21, 30) and round(m, 12) >= HELP and lo > 0:
+                verdict["helps"].append(f"{s} d{d} {m:+.3f}")
+            if (s == "HETERO" and round(m, 12) < HURT) or (diffs_easy and round(me, 12) < HURT) or (d == 150 and round(m, 12) < HURT):
+                verdict["hurts"].append(f"{s} d{d} all {m:+.3f} easy {me:+.3f}")
+            if d == 150:
+                for stn in ("hard", "medium", "easy"):
+                    dd = [xp["f1_sel"] - (xb if (xb and xb.get("available", False)) else xn)["f1_sel"] for (u, st), xn, xb, xp in zip(us, row["N"], row["B1"], row["B1P"]) if st == stn]
+                    if dd and round(float(np.mean(dd)), 12) < HURT:
+                        verdict["hurts"].append(f"{s} d150 {stn} {np.mean(dd):+.3f}")
+        L.append("")
+    keep = bool(verdict["helps"]) and not verdict["hurts"]
+    L.append("KEEP RULE (Part 3e): helps the early days: " + ("; ".join(verdict["helps"]) or "none") + " | hurts: " + ("; ".join(verdict["hurts"]) or "none"))
+    L.append(f"PRIOR {'KEPT' if keep else 'DROPPED'}. Real-user benefit: UNKNOWN until real data exist.")
+    open(out, "w").write("\n".join(L) + "\n")
+    print(open(out).read())
+    return verdict
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "report":
+    report(sys.argv[2], sys.argv[3])
