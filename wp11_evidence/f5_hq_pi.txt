@@ -1,0 +1,8 @@
+WP11 F5 Part 3d: candidate B1PI against B1 on my own generator (development users 12001..12018; macro-F1 at the selected K on the training rows).
+
+users compared: 108 (hard 36)
+hard macro-F1 at the selected K, mean paired difference B1PI - B1: +0.000 (95% bootstrap +0.000 to +0.000); better 0, worse 0 -> does NOT raise hard quality (declared: >= +0.02 with lower bound > 0)
+mean macro-F1 at the selected K by stratum (B1 / candidate): hard 0.734 / 0.734; medium 0.811 / 0.811; easy 0.968 / 0.968
+K correct per cell (B1 / candidate): 2A 16/16; 2B 17/17; 3A 10/10; 3B 9/9; 4A 5/5; 4B 5/5
+does not hurt: K accuracy yes; medium and easy F1 yes
+QUALIFIES (raises and does not hurt): NO
