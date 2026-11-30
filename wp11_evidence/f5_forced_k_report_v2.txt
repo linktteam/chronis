@@ -45,32 +45,32 @@ R-M at K=4 : H4 median 0.463 against best naive KM4 0.512 -> BEHIND NAIVE
 R-C        : ceiling LDA median 0.591, H3 median 0.511, gap +0.080 -> PARTIAL GAP
 R-D        : H3Q minus H3 mean +0.167 (95% bootstrap +0.082 to +0.262; better in 9, worse in 1) -> REDUNDANCY EXPLAINS THE GAP
 
-=== transitions on opa's definition as described by the owner (Part 3a: hold >= 3 observed days, one-to-one within 3 days; my implementation) ===
+=== transitions as opa's eval/metrics.py (hold >= 3 observed days, one-to-one within 3 days; identical on every pack record, f5_opa_check.txt) ===
 tier | method | precision med | recall med | false per 100 observed days med | predicted med | planted med
-easy | H4   | 0.72 | 0.81 | 1.7 | 8 | 8
+easy | H4   | 0.54 | 0.88 | 3.5 | 11 | 8
 easy | H3   | 1.00 | 1.00 | 0.0 | 8 | 8
 easy | H3Q  | 1.00 | 1.00 | 0.0 | 8 | 8
 easy | H3R  | 1.00 | 1.00 | 0.0 | 8 | 8
 easy | KM3  | 1.00 | 1.00 | 0.0 | 8 | 8
 easy | GD3  | 1.00 | 1.00 | 0.0 | 8 | 8
 easy | GF3  | 1.00 | 1.00 | 0.0 | 8 | 8
-easy | KM4  | 0.67 | 0.87 | 2.1 | 10 | 8
-easy | GD4  | 0.72 | 0.88 | 1.7 | 9 | 8
-easy | GF4  | 0.76 | 1.00 | 1.7 | 10 | 8
+easy | KM4  | 0.54 | 0.87 | 4.2 | 12 | 8
+easy | GD4  | 0.54 | 0.88 | 3.8 | 11 | 8
+easy | GF4  | 0.68 | 1.00 | 2.4 | 11 | 8
 easy | QDA  | 1.00 | 1.00 | 0.0 | 8 | 8
 easy | LDA  | 1.00 | 1.00 | 0.0 | 8 | 8
-hard | H4   | 0.25 | 0.37 | 3.8 | 7 | 5
-hard | H3   | 0.29 | 0.50 | 3.8 | 8 | 5
-hard | H3Q  | 0.63 | 0.73 | 1.4 | 6 | 5
-hard | H3R  | 0.46 | 0.63 | 2.8 | 7 | 5
-hard | KM3  | 0.26 | 0.50 | 3.8 | 8 | 5
-hard | GD3  | 0.30 | 0.50 | 3.8 | 8 | 5
-hard | GF3  | 0.33 | 0.40 | 2.8 | 6 | 5
-hard | KM4  | 0.25 | 0.30 | 4.2 | 6 | 5
-hard | GD4  | 0.25 | 0.37 | 3.5 | 7 | 5
-hard | GF4  | 0.25 | 0.20 | 2.4 | 6 | 5
-hard | QDA  | 0.33 | 0.20 | 2.4 | 4 | 5
-hard | LDA  | 0.35 | 0.55 | 3.1 | 6 | 5
+hard | H4   | 0.23 | 0.45 | 5.6 | 10 | 5
+hard | H3   | 0.24 | 0.55 | 6.9 | 13 | 5
+hard | H3Q  | 0.39 | 0.80 | 3.8 | 10 | 5
+hard | H3R  | 0.36 | 0.78 | 5.2 | 11 | 5
+hard | KM3  | 0.21 | 0.63 | 6.9 | 14 | 5
+hard | GD3  | 0.25 | 0.60 | 7.3 | 14 | 5
+hard | GF3  | 0.22 | 0.55 | 7.6 | 14 | 5
+hard | KM4  | 0.19 | 0.50 | 5.9 | 10 | 5
+hard | GD4  | 0.20 | 0.50 | 5.6 | 10 | 5
+hard | GF4  | 0.22 | 0.55 | 6.6 | 11 | 5
+hard | QDA  | 0.25 | 0.60 | 7.3 | 14 | 5
+hard | LDA  | 0.22 | 0.63 | 8.7 | 15 | 5
 
 === R-O: is my metric comparable with opa's? (REPORTED by opa on 26 users, a different set: macro-F1 easy 0.914, hard 0.477) ===
 my mean H4 macro-F1: strict easy 0.914 hard 0.477 -> COMPARABLE; lenient easy 1.000 hard 0.475 -> COMPARABLE; reading: COMPARABLE

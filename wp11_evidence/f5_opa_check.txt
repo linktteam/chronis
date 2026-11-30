@@ -1,0 +1,17 @@
+WP11 F5: my scorer against opa's eval/metrics.py (sha256 b905419...; private, not committed). 20 development users. Medians per tier unless said.
+
+H K=3: largest |opa - mine| over 20 users: macro-F1 0.00e+00; transitions (planted by opa's rule) 0.00e+00
+   easy: macro-F1 opa mean 1.000 | transitions opa (planted by opa rule) P 1.00 R 1.00 FP/100d 0.0 | opa (planted raw) P 1.00 R 1.00 FP/100d 0.0 | mine P 1.00 R 1.00 FP/100d 0.0
+   hard: macro-F1 opa mean 0.490 | transitions opa (planted by opa rule) P 0.24 R 0.55 FP/100d 6.9 | opa (planted raw) P 0.24 R 0.55 FP/100d 6.9 | mine P 0.24 R 0.55 FP/100d 6.9
+H BIC 2..4: largest |opa - mine| over 20 users: macro-F1 0.00e+00; transitions (planted by opa's rule) 0.00e+00
+   easy: macro-F1 opa mean 0.914 | transitions opa (planted by opa rule) P 0.54 R 0.88 FP/100d 3.5 | opa (planted raw) P 0.55 R 0.88 FP/100d 3.5 | mine P 0.54 R 0.88 FP/100d 3.5
+   hard: macro-F1 opa mean 0.477 | transitions opa (planted by opa rule) P 0.23 R 0.45 FP/100d 5.6 | opa (planted raw) P 0.23 R 0.45 FP/100d 5.6 | mine P 0.23 R 0.45 FP/100d 5.6
+B1 K=3: largest |opa - mine| over 20 users: macro-F1 0.00e+00; transitions (planted by opa's rule) 0.00e+00
+   easy: macro-F1 opa mean 1.000 | transitions opa (planted by opa rule) P 1.00 R 1.00 FP/100d 0.0 | opa (planted raw) P 1.00 R 1.00 FP/100d 0.0 | mine P 1.00 R 1.00 FP/100d 0.0
+   hard: macro-F1 opa mean 0.707 | transitions opa (planted by opa rule) P 0.35 R 0.80 FP/100d 4.9 | opa (planted raw) P 0.35 R 0.78 FP/100d 4.9 | mine P 0.35 R 0.80 FP/100d 4.9
+B1 BIC 2..6: largest |opa - mine| over 20 users: macro-F1 0.00e+00; transitions (planted by opa's rule) 0.00e+00
+   easy: macro-F1 opa mean 1.000 | transitions opa (planted by opa rule) P 1.00 R 1.00 FP/100d 0.0 | opa (planted raw) P 1.00 R 1.00 FP/100d 0.0 | mine P 1.00 R 1.00 FP/100d 0.0
+   hard: macro-F1 opa mean 0.502 | transitions opa (planted by opa rule) P 0.44 R 0.60 FP/100d 2.8 | opa (planted raw) P 0.44 R 0.60 FP/100d 2.8 | mine P 0.44 R 0.60 FP/100d 2.8
+B1 S1.25: largest |opa - mine| over 20 users: macro-F1 0.00e+00; transitions (planted by opa's rule) 0.00e+00
+   easy: macro-F1 opa mean 0.997 | transitions opa (planted by opa rule) P 1.00 R 1.00 FP/100d 0.0 | opa (planted raw) P 1.00 R 1.00 FP/100d 0.0 | mine P 1.00 R 1.00 FP/100d 0.0
+   hard: macro-F1 opa mean 0.502 | transitions opa (planted by opa rule) P 0.44 R 0.60 FP/100d 2.8 | opa (planted raw) P 0.44 R 0.60 FP/100d 2.8 | mine P 0.44 R 0.60 FP/100d 2.8

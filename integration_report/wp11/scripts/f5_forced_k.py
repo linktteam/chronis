@@ -98,41 +98,40 @@ def transition_stats(pred, reg, present, tol: int) -> dict:
                 recall=(hit_planted / len(pl) if pl else float("nan")), false_per_100=(len(pr) - true_pred) / n_present * 100.0)
 
 
-# ---------------------------------------------------------------- opa's transition definition (Part 3a; my implementation of the owner's description, the judge's code is not available)
+# ---------------------------------------------------------------- opa's transition definition (Part 3a; since 2026-11-30 17:30 IST written to behave exactly as
+# opa's `eval/metrics.py` `predicted_transitions` / `transition_scores` (sha256 b905419...), checked on every pack record by `f5_opa_check.py`; that file itself is
+# private and is not in this repository)
 OPA_HOLD, OPA_TOL = 3, 3
 
 
 def opa_transitions(labels, present, hold: int = OPA_HOLD) -> list:
-    """Days (row indices) of counted transitions on the sequence of observed days: a label that differs from the current confirmed label and holds for at least
-    `hold` consecutive observed days is counted at its first day and becomes the confirmed label; the first label is confirmed (not counted) once it holds."""
+    """Row indices of counted transitions on the sequence of observed days: a change of label from the previous observed day counts when the new label is a real
+    label (>= 0) and holds for `hold` consecutive observed days (that day included)."""
     lab = np.asarray(labels)
     days = np.where(np.asarray(present, dtype=bool))[0]
     seq = lab[days]
-    out, confirmed, i = [], None, 0
-    while i < len(seq):
-        j = i
-        while j + 1 < len(seq) and seq[j + 1] == seq[i]:
-            j += 1
-        if j - i + 1 >= hold and seq[i] != confirmed:
-            if confirmed is not None:
+    out = []
+    for i in range(1, len(seq)):
+        if seq[i] != seq[i - 1] and seq[i] >= 0:
+            run = seq[i:i + hold]
+            if len(run) == hold and np.all(run == seq[i]):
                 out.append(int(days[i]))
-            confirmed = seq[i]
-        i = j + 1
     return out
 
 
 def opa_transition_scores(pred, reg, present, tol: int = OPA_TOL, hold: int = OPA_HOLD) -> dict:
-    """Predicted and planted transitions (opa_transitions) matched one-to-one within `tol` days by maximum matching (Hungarian on the day difference)."""
+    """Planted transitions = the same rule on the planted labels. One-to-one matching within `tol` days minimising the total timing error (Hungarian).
+    precision is 0 when nothing is predicted (as opa's code); false transitions per 100 observed days."""
     tp, tr = opa_transitions(pred, present, hold), opa_transitions(reg, present, hold)
     matched = 0
     if tp and tr:
-        D = np.abs(np.subtract.outer(np.asarray(tp), np.asarray(tr))).astype(float)
-        cost = np.where(D <= tol, 0.0, 1.0)
+        big = 10 ** 6
+        cost = np.array([[abs(a - b) if abs(a - b) <= tol else big for b in tp] for a in tr], dtype=np.int64)
         rows, cols = linear_sum_assignment(cost)
-        matched = int(sum(1 for i, j in zip(rows, cols) if D[i, j] <= tol))
+        matched = int(sum(1 for r, c in zip(rows, cols) if cost[r, c] < big))
     n_obs = int(np.asarray(present, dtype=bool).sum())
-    return dict(n_pred=len(tp), n_planted=len(tr), matched=matched, precision=(matched / len(tp) if tp else float("nan")),
-                recall=(matched / len(tr) if tr else float("nan")), false_per_100=(len(tp) - matched) / n_obs * 100.0)
+    return dict(n_pred=len(tp), n_planted=len(tr), matched=matched, precision=(matched / len(tp) if tp else 0.0),
+                recall=(matched / len(tr) if tr else 0.0), false_per_100=100.0 * (len(tp) - matched) / n_obs)
 
 
 # ---------------------------------------------------------------- the methods
@@ -319,7 +318,7 @@ def report(res: dict) -> str:
         L.append(f"R-C        : ceiling {s['RC'][0]} median {s['RC'][1]:.3f}, H3 median {s['RC'][2]:.3f}, gap {s['RC'][1] - s['RC'][2]:+.3f} -> {s['RC'][3]}")
         L.append(f"R-D        : H3Q minus H3 mean {s['RD'][0]:+.3f} (95% bootstrap {s['RD'][1]:+.3f} to {s['RD'][2]:+.3f}; better in {s['RD'][4]}, worse in {s['RD'][5]}) -> {s['RD'][3]}")
         L.append("")
-    L.append("=== transitions on opa's definition as described by the owner (Part 3a: hold >= 3 observed days, one-to-one within 3 days; my implementation) ===")
+    L.append("=== transitions as opa's eval/metrics.py (hold >= 3 observed days, one-to-one within 3 days; identical on every pack record, f5_opa_check.txt) ===")
     L.append("tier | method | precision med | recall med | false per 100 observed days med | predicted med | planted med")
     for tier in ("easy", "hard"):
         for m in METHODS:

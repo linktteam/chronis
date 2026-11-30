@@ -103,7 +103,7 @@ def pack(root, fits, rule, out):
     R = rules()
     assert rule in R and rule != "BIC", rule
     L = [f"WP11 F5 Part 3c: the one pack check of the chosen K rule {rule} on the B1 fits (FULL). 20 development users; not an acceptance result.",
-         "Metric: macro-F1 one-to-one; transitions on opa's definition as described (my implementation; opa's metrics.py not received).", ""]
+         "Metric: macro-F1 one-to-one; macro-F1 and transitions computed as opa's eval/metrics.py (identical on every pack record, f5_opa_check.txt).", ""]
     for tier in ("easy", "hard"):
         uids = [u for u in P.USERS if u.startswith(tier)]
         ks, f1, tp, tr, tf = [], [], [], [], []

@@ -34,7 +34,7 @@ def full_rec(recs, uid, arm):
 
 def pack(root, fits, out):
     recs = [json.loads(line) for line in open(fits)]
-    L = ["WP11 F5 Part 3a/3b P1: the pack, baseline (N) against the label-free prototypes DW1 (DW) and B1 (DW1 input, dwell fixed from persistence). Development users; metric = opa's definitions as described (my implementation).", ""]
+    L = ["WP11 F5 Part 3a/3b P1: the pack, baseline (N) against the label-free prototypes DW1 (DW) and B1 (DW1 input, dwell fixed from persistence). Development users; metric = as opa's eval/metrics.py (identical on every pack record, f5_opa_check.txt).", ""]
     rows = {}
     for uid in P.USERS:
         u = P.load_user(root, uid)
