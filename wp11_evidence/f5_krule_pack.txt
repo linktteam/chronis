@@ -2,8 +2,8 @@ WP11 F5 Part 3c: the one pack check of the chosen K rule S1.25 on the B1 fits (F
 Metric: macro-F1 one-to-one; transitions on opa's definition as described (my implementation; opa's metrics.py not received).
 
 easy: selected K 3: 8, 4: 2; planted K = 3 in 8 of 10 (Wilson 95% 0.49 to 0.94)
-   macro-F1 at the selected K: median 1.000 mean 0.997 (min 0.977); transitions precision 1.00 recall 1.00 false/100d 0.0
+   macro-F1 at the selected K: mean 0.997 (95% bootstrap 0.993 to 1.000), median 1.000, min 0.977; transitions precision 1.00 recall 1.00 false/100d 0.0
    per user K / F1: 001 3/1.00; 002 3/1.00; 003 3/1.00; 004 4/1.00; 005 3/1.00; 006 3/1.00; 007 3/1.00; 008 3/1.00; 009 3/1.00; 010 4/0.98
-hard: selected K 2: 10; planted K = 3 in 0 of 10 (Wilson 95% -0.00 to 0.28)
-   macro-F1 at the selected K: median 0.506 mean 0.502 (min 0.452); transitions precision 0.46 recall 0.60 false/100d 2.8
+hard: selected K 2: 10; planted K = 3 in 0 of 10 (Wilson 95% 0.00 to 0.28)
+   macro-F1 at the selected K: mean 0.502 (95% bootstrap 0.479 to 0.525), median 0.506, min 0.452; transitions precision 0.46 recall 0.60 false/100d 2.8
    per user K / F1: 001 2/0.46; 002 2/0.54; 003 2/0.52; 004 2/0.50; 005 2/0.47; 006 2/0.45; 007 2/0.56; 008 2/0.54; 009 2/0.52; 010 2/0.46
