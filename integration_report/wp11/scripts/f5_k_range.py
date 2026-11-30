@@ -146,10 +146,10 @@ def fit_job(job: dict) -> dict:
             X, t_train = d["X"], d["t_train"]
             tf = job.get("tf")                                             # Part 3a: "DW" = the label-free prototype DW1, estimated on the training rows only
             tau = None
-            if tf in ("DW", "B1"):
+            if tf in ("DW", "B1", "B1TF", "B1RS", "B1PI"):
                 from f5_dw import diff_whiten
                 X = diff_whiten(X, fit_rows=np.arange(len(X)) < t_train)[0]
-                if tf == "B1":                                             # Part 3b: time scale from the training rows only
+                if tf != "DW":                                             # Part 3b/3d: time scale from the training rows only
                     import f5_b1 as B
                     tau = B.persistence_tau(X[:t_train])
             elif tf is not None:
@@ -160,12 +160,22 @@ def fit_job(job: dict) -> dict:
             for K in K_RANGE:
                 if tau is not None:
                     dwell = B.mean_dwell(tau, K, dmax)                       # (not `D`: that name is dual_lib in this function)
-                    with B.model_class(B.fixed_dwell_class(dwell)):
-                        per_k[str(K)] = fit_one_k(X[:t_train], X, t_train, d["day_missing"], K, int(job["user"]), max_duration=dmax, with_states=bool(new))
+                    n_init_k = N_INIT
+                    if tf == "B1":
+                        cls = B.fixed_dwell_class(dwell)
+                    else:                                                    # Part 3d candidates
+                        import f5_hq as HQ
+                        if tf == "B1PI":
+                            n_init_k = N_INIT + 1
+                            cls = HQ.pi_class(dwell, X[:t_train], special_seed=int(job["user"]) + K * 1000 + N_INIT)
+                        else:
+                            cls = HQ.full_cov_class(dwell, tf[2:])
+                    with B.model_class(cls):
+                        per_k[str(K)] = fit_one_k(X[:t_train], X, t_train, d["day_missing"], K, int(job["user"]), n_init=n_init_k, max_duration=dmax, with_states=bool(new))
                     per_k[str(K)].update(b1_applied=True, b1_tau=tau, b1_dwell=dwell)
                 else:
                     per_k[str(K)] = fit_one_k(X[:t_train], X, t_train, d["day_missing"], K, int(job["user"]), max_duration=dmax, with_states=bool(new))
-                    if tf == "B1":
+                    if tf != "DW":
                         per_k[str(K)].update(b1_applied=False, b1_tau=None)
             single = None
             if not ARMS[job["arm"]]["nan_native"]:
@@ -188,7 +198,7 @@ def jobs_for_cell(cell: str) -> list:
     assert arm in ARMS, arm
     extra = {}
     if len(parts) == 4:
-        extra = {"tf": parts[3]} if parts[3] in ("DW", "B1") else {"states": True} if parts[3] == "S" else None
+        extra = {"tf": parts[3]} if parts[3] in ("DW", "B1", "B1TF", "B1RS", "B1PI") else {"states": True} if parts[3] == "S" else None
         assert extra is not None, parts[3]
     return [dict(user=u, stratum=s, planted_k=int(planted), t_train=int(t_train), arm=arm, n_init=N_INIT, n_iter=N_ITER, **extra) for s, us in USERS.items() for u in us]
 

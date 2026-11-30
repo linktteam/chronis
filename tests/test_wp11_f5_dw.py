@@ -182,3 +182,49 @@ def test_b1_autocorrelation_uses_only_pairs_of_present_days():
     ok = ~np.isnan(a) & ~np.isnan(b)
     expected = np.mean((a[ok] - zc.mean()) * (b[ok] - zc.mean())) / zc.var()
     assert B.autocorr(z, 1) == pytest.approx(expected) and np.isfinite(B.autocorr(z, 1))
+
+
+# ---- Part 3d candidates
+def test_full_covariance_candidates_fit_keep_the_dwell_and_count_parameters():
+    import f5_hq as HQ
+    from backbone.hssm.model import GaussianHSMM
+    rng = np.random.default_rng(0)
+    X, _ = _sticky(2)
+    X = X @ (np.eye(6) + 0.8 * np.ones((6, 6)) / 6)                     # correlated features
+    base = GaussianHSMM(n_regimes=3, n_features=6, max_duration=45, seed=1).fit(X, n_iter=25)
+    for mode, cov in (("TF", 21), ("RS", 63)):
+        m = HQ.full_cov_class(12.0, mode)(n_regimes=3, n_features=6, max_duration=45, seed=1).fit(X, n_iter=25)
+        assert m.fit_state_.name != "REJECTED_UPDATE" and np.all(np.diff(m.log_likelihood_history_) > -1e-4)   # the penalised objective is monotone
+        assert m.n_params() == base.n_params() - 6 - 18 + cov and m.model_identity == HQ.IDENT[mode]
+        assert np.allclose(np.exp(np.asarray(m.dur_mu) + np.asarray(m.dur_sigma) ** 2 / 2), 12.0)
+        ev = np.linalg.eigvalsh(m.cov)
+        assert (ev > 0).all() and np.allclose(m.var, np.stack([np.diag(c) for c in m.cov]))
+        if mode == "TF":
+            assert np.allclose(m.cov[0], m.cov[1]) and np.allclose(m.cov[1], m.cov[2])
+        else:
+            assert not np.allclose(m.cov[0], m.cov[1])
+
+
+def test_full_covariance_loglik_equals_the_gaussian_density_and_ignores_missing_rows():
+    import f5_hq as HQ
+    from scipy.stats import multivariate_normal
+    X, _ = _sticky(3)
+    m = HQ.full_cov_class(10.0, "RS")(n_regimes=2, n_features=6, max_duration=45, seed=0).fit(X, n_iter=10)
+    Xm = X.copy()
+    Xm[5] = np.nan
+    ll = m._emission_loglik(Xm)
+    assert ll[5].tolist() == [0.0, 0.0]
+    assert ll[7, 1] == pytest.approx(multivariate_normal(m.mu[1], m.cov[1]).logpdf(X[7]))
+
+
+def test_persistence_init_uses_smoothed_clusters_and_only_the_special_run():
+    import f5_hq as HQ
+    X, reg = _sticky(4, sep=1.0)
+    st = HQ.persistence_init(X, 3, 20.0)
+    assert st["window"] == 10 and st["mu"].shape == (3, 6) and (st["var"] > 0).all()
+    assert np.allclose(HQ.moving_average(np.arange(10.0)[:, None], 3)[1:-1, 0], np.arange(1.0, 9.0))
+    cls = HQ.pi_class(20.0, X, special_seed=7)
+    a, b = cls(n_regimes=3, n_features=6, max_duration=45, seed=7), cls(n_regimes=3, n_features=6, max_duration=45, seed=8)
+    a._init_params(X)
+    b._init_params(X)
+    assert np.allclose(a.mu, st["mu"]) and not np.allclose(b.mu, st["mu"]) and a.model_identity == "baseline+dw1+b1+pi"
