@@ -29,18 +29,25 @@ Candidates on the DW1 input with the B1 fixed dwell and BIC (K = 2..6), each jud
 
 Label-free, leave-one-user-out: the noise covariance, the persistence time scale and the regime means are pooled from the other users' own B1 fits (fixed pseudo-counts 30 pairs and 5 days). Settings: SHARED (users share regime shapes), HETERO (shapes differ), PACK (the 20 development users, who share the golden plant). Prefixes 14, 21, 30, 60, 150 days. Full table: `wp11_evidence/f5_pop_report.txt`.
 
-PACK_TABLE_PLACEHOLDER
+| setting | B1P minus reference (B1; N at the pack's 14 days, where DW1 cannot run on 12 features), macro-F1 at the selected K, mean (95% bootstrap) at 14 / 21 / 30 / 60 / 150 days | easy users only, at 14 / 21 days |
+|---|---|---|
+| SHARED (18) | -0.014 (-0.068 to +0.036) / +0.028 (-0.028 to +0.104) / -0.006 / -0.001 / +0.001 | -0.038 / +0.003 |
+| HETERO (18) | -0.030 (-0.085 to +0.021) / -0.013 (-0.036 to +0.000) / -0.007 / -0.020 / +0.000 | **-0.087 / -0.032** |
+| PACK (20) | -0.023 (-0.065 to +0.020) / +0.018 (-0.041 to +0.069) / +0.028 (-0.013 to +0.078) / +0.030 (-0.006 to +0.078) / -0.000 | -0.023 / +0.032 |
 
-**Keep rule (Part 3e): the prior is DROPPED.** It does not help the early days significantly in SHARED (best: +0.028 at 21 days, 95% -0.028 to +0.104) and it hurts the heterogeneous population's easy users at 14 days (-0.087) and 21 days (-0.032); at 150 days it changes nothing in any setting. PACK_DEPENDENCE_PLACEHOLDER **Real-user benefit: UNKNOWN until real data exist.** Part 3 will therefore run without the prior.
+**Keep rule (Part 3e): the prior is DROPPED.** It does not help the early days significantly in SHARED (best: +0.028 at 21 days, 95% -0.028 to +0.104) and it hurts the heterogeneous population's easy users at 14 days (-0.087) and 21 days (-0.032); at 150 days it changes nothing in any setting. **Dependence on population similarity (ruling 4 iv):** the only positive point estimates are in the populations that share regime shapes (PACK +0.018 to +0.030 at 21 to 60 days, none significant; SHARED +0.028 at 21 days); in the heterogeneous population the same prior gives -0.007 to -0.030 at every early prefix, so **none of the PACK gain carries to a population whose regime shapes differ**: whatever the prior gives on the golden users comes from their sharing the golden plant. **Real-user benefit: UNKNOWN until real data exist.** Part 3 will therefore run without the prior.
 
 ## 3. Per-day information measure (owner ruling 5)
 
-The smallest KL divergence (nats per day) between two states of the K = 3 fit matched to planted regimes, as the fitted model sees them, and the implied detection delay log(20) / KL (days). Medians per prefix are in `f5_pop_report.txt` for N, B1 and B1P in every setting. INFO_PLACEHOLDER
+The smallest KL divergence (nats per day) between two states of the K = 3 fit matched to planted regimes, as the fitted model sees them, and the implied detection delay log(20) / KL (days). Medians per prefix are in `f5_pop_report.txt` for N, B1 and B1P in every setting. Medians, PACK (20 users), K = 3 fits, smallest KL in nats per day N / B1 / B1P and delay in days: 14 days 69.3 / unavailable / 13.4, delay 0.0 / - / 0.2; 21 days 346 / 340 / 129; 30 days 176 / 88 / 112; 60 days 45.1 / 13.8 / 14.7, delay 0.1 / 0.2 / 0.2; 150 days 64.6 / 33.9 / 27.2, delay 0.1 / 0.3 / 0.4. SHARED at 150 days 6.0 / 5.5 / 5.5 (delay 0.5 days in each); HETERO at 150 days 11.5 / 12.2 / 10.5 (delay 0.2 to 0.3 days).
 **Caveat (INFERENCE):** on short windows the fitted states are over-separated (they fit the few days they have), so the measure is large at 14 to 21 days and falls with more data; it describes the fitted model, not the truth, and is comparable between methods at the same prefix, not across prefixes as an information gain.
 
 ## 4. Persistence estimate at 14 and 21 days (for Part 3)
 
-PERSIST_PLACEHOLDER
+Users with their own persistence time scale (B1 / B1 with the prior's blend), and whether B1 can run at all:
+- PACK (12 features): at 14 days **B1 cannot run for any user** (DW1 needs more than 13 pairs of consecutive days; 14 days give 13), 0 of 20 own time scale (6 of 20 find one on the input whitened with the population covariance); at 21 days 12 of 20 (15 of 20 with the prior); at 30 days 12 of 20; at 60 days 17 of 20; at 150 days 20 of 20.
+- SHARED (my generator, 7 features): at 14 days 7 of 18, at 21 days 16 of 18; HETERO: 5 of 18 and 17 of 18.
+- Without its own time scale B1 falls back to the DW1 fit (no fixed dwell), as `fit_hssm` records. **INFERENCE for Part 3:** at 14 days the 12-feature input is too short for DW1 and often for the time scale; the 14-day point of the accuracy-by-days curve will mostly measure the fallback, and that has to be said in Part 3.
 
 ## 5. Tests and mutation
 
