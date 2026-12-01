@@ -231,6 +231,15 @@ def run_jobs(jobs: list, out: str, workers: int) -> None:
             print(i, "/", len(todo), j["method"], j["cell"], j["user"], "ok" if rec["ok"] else rec.get("error"), rec["seconds"], "s", f"{time.time() - t0:.0f}s", flush=True)
 
 
+def _jsonable(o):
+    """Tuple dict keys -> 'a|b' strings (JSON keys must be scalars)."""
+    if isinstance(o, dict):
+        return {("|".join(map(str, k)) if isinstance(k, tuple) else k): _jsonable(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_jsonable(v) for v in o]
+    return o
+
+
 def main(argv) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("run", "eval"))
@@ -248,7 +257,7 @@ def main(argv) -> int:
     res = E.evaluate(load(a.out))
     Path(a.report).write_text(E.report(res))
     if a.json:
-        Path(a.json).write_text(json.dumps(res, indent=1, default=float))
+        Path(a.json).write_text(json.dumps(_jsonable(res), indent=1, default=float))
     print(Path(a.report).read_text())
     return 0
 

@@ -1,0 +1,68 @@
+WP11 F5 H2 validation on my own generator (criteria Part 3f). Development users 12001..12018 per cell (hard 12001-6, medium 12007-12, easy 12013-18); 150 days, the first 120 fitted, the last 30 held out. Phase layer of C1 = its posterior argmax states.
+records 396, ok 396
+
+K correct per cell (all 18 / hard / easy) and mean macro-F1 of the phase layer at the selected K by stratum (hard / medium / easy)
+  C1 BIC     i: K 17/18 (5/6) F1 0.799/0.899/1.000 | ii2: K 18/18 (6/6) F1 1.000/0.998/1.000 | ii3: K 17/18 (6/6) F1 0.894/0.912/1.000 | ii4: K 6/18 (2/3) F1 0.624/0.664/0.777 | iii: K 18/18 (6/6) F1 0.995/0.999/0.998 | iv: K 16/18 (5/6) F1 0.790/0.881/0.996
+  H2 K1      i: K 11/18 (2/5) F1 0.726/0.861/0.994 | ii2: K 17/18 (5/6) F1 0.991/0.997/1.000 | ii3: K 10/18 (1/5) F1 0.653/0.843/0.984 | ii4: K 2/18 (0/2) F1 0.526/0.586/0.798 | iii: K 18/18 (6/6) F1 0.998/0.997/0.998 | iv: K 13/18 (3/6) F1 0.711/0.833/0.963
+  H2 K2      i: K 11/18 (2/5) F1 0.726/0.861/0.994 | ii2: K 17/18 (5/6) F1 0.991/0.997/1.000 | ii3: K 10/18 (1/5) F1 0.653/0.843/0.984 | ii4: K 3/18 (0/3) F1 0.526/0.586/0.848 | iii: K 18/18 (6/6) F1 0.998/0.997/0.998 | iv: K 11/18 (2/5) F1 0.644/0.833/0.907
+  H2 K3      i: K 6/18 (2/2) F1 0.808/0.863/0.936 | ii2: K 6/18 (2/1) F1 0.840/0.915/0.894 | ii3: K 2/18 (0/1) F1 0.676/0.680/0.763 | ii4: K 4/18 (1/2) F1 0.590/0.559/0.758 | iii: K 6/18 (2/1) F1 0.840/0.896/0.655 | iv: K 7/18 (4/1) F1 0.808/0.773/0.802
+  H2S K1     i: K 10/18 (1/5) F1 0.658/0.861/0.994 | ii2: K 17/18 (5/6) F1 0.991/0.997/1.000 | ii3: K 11/18 (1/6) F1 0.653/0.843/1.000 | ii4: K 1/18 (0/1) F1 0.526/0.492/0.697 | iii: K 17/18 (6/6) F1 0.998/0.982/0.998 | iv: K 12/18 (2/6) F1 0.672/0.839/0.949
+  H2S K2     i: K 10/18 (1/5) F1 0.658/0.861/0.994 | ii2: K 17/18 (5/6) F1 0.991/0.997/1.000 | ii3: K 11/18 (1/6) F1 0.653/0.843/1.000 | ii4: K 1/18 (0/1) F1 0.526/0.492/0.697 | iii: K 16/18 (6/6) F1 0.998/0.911/0.998 | iv: K 8/18 (1/4) F1 0.605/0.781/0.838
+  H2S K3     i: K 6/18 (1/3) F1 0.807/0.865/0.971 | ii2: K 7/18 (2/1) F1 0.896/0.953/0.888 | ii3: K 5/18 (1/2) F1 0.699/0.735/0.909 | ii4: K 4/18 (2/1) F1 0.581/0.508/0.930 | iii: K 9/18 (3/4) F1 0.898/0.853/0.977 | iv: K 8/18 (1/3) F1 0.723/0.807/0.856
+
+H2: K-rule eligibility (total correct K over the 6 cells; largest loss in a cell against C1 BIC): K1 total 71 max loss 7 NOT eligible; K2 total 70 max loss 7 NOT eligible; K3 total 31 max loss 15 NOT eligible  -> winner NONE (no eligible candidate; the rule with the most correct K is reported, and the variant cannot pass) (reported with K1)
+  (1) hard, all six cells: K correct 17 vs C1 30; macro-F1 H2 minus C1 mean -0.083 (95% -0.123 to -0.046), n 36 -> FAIL
+  (2) non-inferiority K correct (variant vs C1): ii2 17 vs 18, ii3 10 vs 17, ii4 2 vs 6, iii 18 vs 18 -> FAIL
+  (3) easy stratum (F1 variant vs C1; K correct): i 0.994 vs 1.000, 5 vs 6, ii2 1.000 vs 1.000, 6 vs 6, ii3 0.984 vs 1.000, 5 vs 6, ii4 0.798 vs 0.777, 2 vs 3, iii 0.998 vs 0.998, 6 vs 6, iv 0.963 vs 0.996, 6 vs 6 FAIL -> FAIL
+  (4) cell iv: 18 inserted stretches in the fitted days; false-phase 13 (0.72, Wilson 0.49 to 0.88; max 0.2); daily detection 16 (0.89, Wilson 0.67 to 0.97; min 0.5) -> FAIL
+  ALL FOUR: FAIL
+    (for the record, with K1: (1) -0.083 [-0.123, -0.046] K 17 vs 30 no; (2) no; (3) no; (4) no)
+    (for the record, with K2: (1) -0.094 [-0.137, -0.054] K 16 vs 30 no; (2) no; (3) no; (4) no)
+    (for the record, with K3: (1) -0.090 [-0.145, -0.038] K 11 vs 30 no; (2) no; (3) no; (4) no)
+
+H2S: K-rule eligibility (total correct K over the 6 cells; largest loss in a cell against C1 BIC): K1 total 68 max loss 7 NOT eligible; K2 total 63 max loss 8 NOT eligible; K3 total 39 max loss 12 NOT eligible  -> winner NONE (no eligible candidate; the rule with the most correct K is reported, and the variant cannot pass) (reported with K1)
+  (1) hard, all six cells: K correct 15 vs C1 30; macro-F1 H2 minus C1 mean -0.101 (95% -0.143 to -0.061), n 36 -> FAIL
+  (2) non-inferiority K correct (variant vs C1): ii2 17 vs 18, ii3 11 vs 17, ii4 1 vs 6, iii 17 vs 18 -> FAIL
+  (3) easy stratum (F1 variant vs C1; K correct): i 0.994 vs 1.000, 5 vs 6, ii2 1.000 vs 1.000, 6 vs 6, ii3 1.000 vs 1.000, 6 vs 6, ii4 0.697 vs 0.777, 1 vs 3 FAIL, iii 0.998 vs 0.998, 6 vs 6, iv 0.949 vs 0.996, 6 vs 6 FAIL -> FAIL
+  (4) cell iv: 18 inserted stretches in the fitted days; false-phase 13 (0.72, Wilson 0.49 to 0.88; max 0.2); daily detection 16 (0.89, Wilson 0.67 to 0.97; min 0.5) -> FAIL
+  ALL FOUR: FAIL
+    (for the record, with K1: (1) -0.101 [-0.143, -0.061] K 15 vs 30 no; (2) no; (3) no; (4) no)
+    (for the record, with K2: (1) -0.112 [-0.158, -0.069] K 14 vs 30 no; (2) no; (3) no; (4) no)
+    (for the record, with K3: (1) -0.083 [-0.130, -0.038] K 10 vs 30 no; (2) no; (3) no; (4) no)
+
+C1 for reference in cell iv: phase made of a stretch in 17 of 18 (C1 has no daily layer of its own).
+DECISION: chosen variant NONE -> no improvement: keep C1, hard closed as risk H1
+
+Fitted phase lengths at the planted K (H2, median over users of the sorted mean lengths of the fitted laws on 7..90 days):
+  i: [15.4, 12.8, 7.6]; planted cycle: median share of transition mass on the cycle successor 1.00 (n 18)
+  ii2: [15.0, 11.9]
+  ii3: [15.8, 13.9, 11.6]
+  ii4: [14.3, 13.2, 12.0, 8.8]
+  iii: [15.3, 14.3, 11.7]
+  iv: [13.7, 12.7, 10.3]
+
+Information measure (a): smallest KL between planted regimes from the true parameters (nats per day; method-free) and delay log(20)/KL in days, median per stratum (hard / medium / easy):
+  i: 1.94 (1.54 d) / 4.12 (0.78 d) / 26.20 (0.11 d)
+  ii2: 16.99 (0.18 d) / 25.60 (0.12 d) / 108.52 (0.03 d)
+  ii3: 1.94 (1.54 d) / 4.12 (0.78 d) / 26.20 (0.11 d)
+  ii4: 0.87 (3.45 d) / 1.81 (1.73 d) / 8.95 (0.34 d)
+  iii: 10.98 (0.27 d) / 10.37 (0.29 d) / 87.22 (0.03 d)
+  iv: 1.94 (1.54 d) / 4.12 (0.78 d) / 26.20 (0.11 d)
+
+Information measure (b): held-out one-step predictive log density per day of days 121..150 (z units), mean per stratum hard / medium / easy, at the selected K | at the planted K:
+  ii3 N   : -9.450 / -8.729 / -13.011 | -9.445 / -8.311 / -13.011
+  ii3 B1  : -9.004 / -8.262 / -8.101 | -8.951 / -8.211 / -8.101
+  ii3 C1  : -8.671 / -8.196 / -7.673 | -8.671 / -8.198 / -7.673
+  ii3 H2  : -8.894 / -8.526 / -8.650 | -9.194 / -8.525 / -8.921
+  ii3 H2S : -8.747 / -8.261 / -7.724 | -8.788 / -8.261 / -7.724
+  iii N   : -8.074 / -8.229 / -11.982 | -8.194 / -8.229 / -11.982
+  iii B1  : -7.567 / -7.281 / -6.880 | -7.567 / -7.281 / -6.880
+  iii C1  : -7.497 / -7.293 / -6.706 | -7.497 / -7.293 / -6.706
+  iii H2  : -7.693 / -7.731 / -9.154 | -7.693 / -7.731 / -9.154
+  iii H2S : -7.451 / -7.300 / -6.455 | -7.451 / -7.249 / -6.455
+  ii3: H2 minus C1 at the planted K, mean -0.699 (95% -1.146 to -0.316), n 18
+  ii3: H2 minus B1 at the planted K, mean -0.459 (95% -0.786 to -0.143), n 18
+  ii3: H2 minus N at the planted K, mean +1.376 (95% -0.044 to +3.156), n 18
+  iii: H2 minus C1 at the planted K, mean -1.027 (95% -1.758 to -0.375), n 18
+  iii: H2 minus B1 at the planted K, mean -0.950 (95% -1.648 to -0.346), n 18
+  iii: H2 minus N at the planted K, mean +1.276 (95% -0.211 to +3.291), n 18
