@@ -143,3 +143,13 @@ def test_m_step_covariance_is_the_declared_shrinkage_and_dirichlet_map():
 def test_prior_mean_of_the_log_dwell():
     m = H.h2_class(14.0)(n_regimes=2, n_features=3, seed=0)
     assert m._prior_mean(0.5) == pytest.approx(np.log(14.0) - 0.125)
+
+
+def test_duration_m_step_includes_the_prior():
+    X, _ = _segments(9)
+    m = H.h2_class(10.0)(n_regimes=3, n_features=4, seed=1).fit(X, n_iter=20)
+    post, ep, xi = m._forward_backward(X)
+    ep1 = np.zeros_like(ep)
+    ep1[5, 0, 29] = 0.01                                                      # almost no evidence: one light entry of a 30-day phase
+    m._m_step(X, post, ep1, xi)
+    assert abs(m.dur_mu[0] - m._prior_mean(m.dur_sigma[0])) < 0.2 and m.dur_mu[0] < np.log(20.0)

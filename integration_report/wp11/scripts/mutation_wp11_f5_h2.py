@@ -28,6 +28,7 @@ CENS = T + "test_first_and_last_phases_are_censored_and_may_be_short"
 MSTEP0 = T + "test_duration_m_step_ignores_the_censored_first_segment"
 MSTEP = T + "test_m_step_covariance_is_the_declared_shrinkage_and_dirichlet_map"
 PRIORM = T + "test_prior_mean_of_the_log_dwell"
+MPRIOR = T + "test_duration_m_step_includes_the_prior"
 CONST = TS + "test_cells_and_constants_are_the_declared_ones"
 FIRST = TS + "test_first_phase_is_left_censored"
 CYCLE = TS + "test_cell_i_is_an_ordered_cycle_with_unequal_dwells"
@@ -51,7 +52,7 @@ MUT = [
     ("H05 first phase with the interior law (Viterbi)", H, "                                cand_int = log_pi[k] + res[k, dd - 1] + seg", "                                cand_int = log_pi[k] + dlp[k, dd - 1] + seg", [CENS]),
     ("H06 last phase not right-censored (Viterbi)", H, "                                cand_last = base + lsurv[k, dd - 1] + seg", "                                cand_last = base + dlp[k, dd - 1] + seg", [CENS]),
     ("H07 first-segment entries in the duration M-step", H, "                w = entry_post[1:, k, :].sum(axis=0)[ok]", "                w = entry_post[:, k, :].sum(axis=0)[ok]", [MSTEP0]),
-    ("H08 duration prior dropped from the M-step", H, "                    return -float((w * lp).sum() + norm.logpdf(m, loc=self._prior_mean(s), scale=PRIOR_SD))", "                    return -float((w * lp).sum())", [PULL, FIT]),
+    ("H08 duration prior dropped from the M-step", H, "                    return -float((w * lp).sum() + norm.logpdf(m, loc=self._prior_mean(s), scale=PRIOR_SD))", "                    return -float((w * lp).sum())", [PULL, FIT, MPRIOR]),
     ("H09 Dirichlet not applied", H, "                c = np.maximum(c + self.dirichlet_alpha - 1.0, A_FLOOR)", "                c = np.maximum(c, A_FLOOR)", [MSTEP]),
     ("H10 penalty not monitored", H, "            self.log_likelihood_ = ll + self._penalty()", "            self.log_likelihood_ = ll", [LL]),
     ("H11 stored log-likelihood keeps the penalty", H, "                self.log_likelihood_ = float(self.log_likelihood_) - self._penalty()", "                pass", [LL]),
