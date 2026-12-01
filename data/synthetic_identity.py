@@ -104,7 +104,8 @@ def draw_user(seed: int, spec: IdentitySpec) -> dict:
 
 
 def generate_identity_stream(seed: int, n_days: int = 150, spec: IdentitySpec = IdentitySpec(), drift_sd: float = 0.0, k_change: str | None = None,
-                             change_day: int = 90, feature_scale_change: dict | None = None, regime_scale_change: dict | None = None) -> IdentityStream:
+                             change_day: int = 90, feature_scale_change: dict | None = None, regime_scale_change: dict | None = None,
+                             labels: np.ndarray | None = None) -> IdentityStream:
     """k_change in (None, "split", "merge"). drift_sd: total displacement over the stream of every regime mean, a vector of Euclidean norm `drift_sd` in units of the
     user's within-regime sd (half common to all regimes, half regime-specific).
     WP9 A4 (additive, default None = the stream is bit-identical to WP8's): `feature_scale_change = dict(features=(i, ...), factor=f, start=d)` multiplies the within-regime NOISE of the
@@ -118,12 +119,17 @@ def generate_identity_stream(seed: int, n_days: int = 150, spec: IdentitySpec = 
     rng = np.random.default_rng(int(seed))
     wsd = SCALE * u["noise"]                                                          # within-regime sd per feature in physical units
     # planted regime sequence
-    labels, cur = [], int(rng.integers(0, K))
-    while len(labels) < n_days:
-        dur = int(np.clip(rng.lognormal(spec.dwell_log_mean, spec.dwell_log_sd), spec.dwell_min, spec.dwell_max))
-        labels += [cur] * dur
-        cur = int(rng.choice([k for k in range(K) if k != cur]))
-    labels = np.array(labels[:n_days], dtype=int)
+    if labels is None:
+        labels, cur = [], int(rng.integers(0, K))
+        while len(labels) < n_days:
+            dur = int(np.clip(rng.lognormal(spec.dwell_log_mean, spec.dwell_log_sd), spec.dwell_min, spec.dwell_max))
+            labels += [cur] * dur
+            cur = int(rng.choice([k for k in range(K) if k != cur]))
+        labels = np.array(labels[:n_days], dtype=int)
+    else:                                                                             # WP11 F5 Part 3f (additive, default None = bit-identical): a planted sequence given by the caller
+        labels = np.asarray(labels, dtype=int)
+        if labels.shape != (n_days,) or labels.min() < 0 or labels.max() >= K:
+            raise ValueError("labels must be n_days regime indices in 0..K-1")
     # a split makes some later segments of the parent regime a new regime with the index K (parent kept in truth)
     if k_change == "split":
         parent = u["split_parent"]
