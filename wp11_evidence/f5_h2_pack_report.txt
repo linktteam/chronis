@@ -1,0 +1,33 @@
+WP11 F5 H2: the one pack check (criteria Part 3f), variant H2, K rule K1; C1 (FULL, BIC) from the earlier records for reference. 20 development users; DIAGNOSIS ONLY, not an acceptance result.
+Phase layer: macro-F1 one-to-one and transitions as opa's eval/metrics.py; daily layer: the filtered (past-only) states under the phase layer's mapping.
+
+easy H2 K1 at the selected K: macro-F1 mean 1.000 (95% 1.000 to 1.000), median 1.000; transitions P 1.00 R 1.00 false/100d 0.0; phase-layer delay median 0.0 d, never shown 0.00 of 79 changes; DAILY layer per-day accuracy mean 1.000, macro-F1 mean 1.000, delay median 0.0 d, never shown 0.00
+easy H2 K1 at the K = 3: macro-F1 mean 1.000 (95% 1.000 to 1.000), median 1.000; transitions P 1.00 R 1.00 false/100d 0.0; phase-layer delay median 0.0 d, never shown 0.00 of 79 changes; DAILY layer per-day accuracy mean 1.000, macro-F1 mean 1.000, delay median 0.0 d, never shown 0.00
+easy H2 K1: selected K 3: 10; K = 3 in 10 of 10 (Wilson 0.72 to 1.00)
+easy C1 BIC at the selected K: macro-F1 mean 1.000 (95% 1.000 to 1.000), median 1.000; transitions P 1.00 R 1.00 false/100d 0.0; phase-layer delay median 0.0 d, never shown 0.00 of 79 changes
+easy C1 BIC at the K = 3: macro-F1 mean 1.000 (95% 1.000 to 1.000), median 1.000; transitions P 1.00 R 1.00 false/100d 0.0; phase-layer delay median 0.0 d, never shown 0.00 of 79 changes
+easy C1 BIC: selected K 3: 10; K = 3 in 10 of 10 (Wilson 0.72 to 1.00)
+
+hard H2 K1 at the selected K: macro-F1 mean 0.533 (95% 0.501 to 0.562), median 0.553; transitions P 0.70 R 0.60 false/100d 1.0; phase-layer delay median 0.0 d, never shown 0.31 of 54 changes; DAILY layer per-day accuracy mean 0.736, macro-F1 mean 0.529, delay median 0.0 d, never shown 0.30
+hard H2 K1 at the K = 3: macro-F1 mean 0.704 (95% 0.590 to 0.814), median 0.679; transitions P 0.55 R 0.80 false/100d 2.8; phase-layer delay median 0.0 d, never shown 0.07 of 54 changes; DAILY layer per-day accuracy mean 0.739, macro-F1 mean 0.694, delay median 0.0 d, never shown 0.07
+hard H2 K1: selected K 2: 10; K = 3 in 0 of 10 (Wilson 0.00 to 0.28)
+hard C1 BIC at the selected K: macro-F1 mean 0.524 (95% 0.497 to 0.546), median 0.529; transitions P 0.55 R 0.68 false/100d 2.4; phase-layer delay median 0.0 d, never shown 0.31 of 54 changes
+hard C1 BIC at the K = 3: macro-F1 mean 0.768 (95% 0.662 to 0.861), median 0.825; transitions P 0.49 R 0.80 false/100d 3.1; phase-layer delay median 0.0 d, never shown 0.07 of 54 changes
+hard C1 BIC: selected K 2: 10; K = 3 in 0 of 10 (Wilson 0.00 to 0.28)
+
+Information measure (a), pack (diagnosis only; planted-label means and pooled within-regime covariance, z units): smallest KL nats/day and delay log(20)/KL, median (min..max):
+  easy: KL 40.83 (32.25..59.15), delay 0.07 d (worst user 0.09 d)
+  hard: KL 0.95 (0.49..1.32), delay 3.15 d (worst user 6.15 d)
+
+Information measure (b), pack SPLIT (rows 1..120 fitted, 121..150 held out): mean one-step predictive log density per held-out day, z units (DW1 models + log|det W|), mean per tier at the method's selected K | at K = 3:
+  N    easy: -12.847 | -16.760  (n 10)
+  N    hard: -13.169 | -13.706  (n 10)
+  B1   easy: 6.669 | 6.669  (n 10)
+  B1   hard: -5.130 | -5.374  (n 10)
+  C1   easy: 5.944 | 5.944  (n 10)
+  C1   hard: -2.953 | -3.003  (n 10)
+  H2   easy: 1.818 | 3.158  (n 10)
+  H2   hard: -2.917 | -3.024  (n 10)
+  H2 minus C1 at K = 3, all 20: mean -1.404 (95% -3.161 to -0.037), n 20
+  H2 minus B1 at K = 3, all 20: mean -0.580 (95% -2.646 to +1.126), n 20
+  H2 minus N at K = 3, all 20: mean +15.300 (95% +10.756 to +20.964), n 20

@@ -33,7 +33,29 @@ The other K rules (K2, K3) fail all four parts too (reported for the record in t
 
 ## 3. Pack check, for the record (RUN; 20 development users; `wp11_evidence/f5_h2_pack_report.txt`)
 
-PACK_SECTION
+H2 with K1 (BIC; no candidate was eligible, K1 has the most correct K), FULL fits (200 iterations, all 150 days), against C1 FULL with BIC from the earlier records. **Diagnosis only.** Phase layer scored with opa's code; daily layer = filtered states under the phase layer's mapping.
+
+| pack, 20 development users | C1 (BIC) | **H2 (K1)**: phase layer | H2: daily layer |
+|---|---|---|---|
+| easy: K = 3 selected | 10 of 10 | 10 of 10 (Wilson 0.72 to 1.00) | |
+| easy: macro-F1, transitions P / R / false per 100 d | 1.000, 1.00 / 1.00 / 0.0 | 1.000, 1.00 / 1.00 / 0.0 | per-day accuracy 1.000, macro-F1 1.000 |
+| easy: detection delay median, share of changes never shown | 0.0 d, 0.00 of 79 | 0.0 d, 0.00 of 79 | 0.0 d, 0.00 |
+| hard: K selected | 2 for all 10 | 2 for all 10 (K = 3: Wilson 0.00 to 0.28) | |
+| hard: macro-F1 at the selected K, mean (95%) | 0.524 (0.497 to 0.546) | 0.533 (0.501 to 0.562) | per-day accuracy 0.736, macro-F1 0.529 |
+| hard: transitions P / R / false per 100 d, selected K | 0.55 / 0.68 / 2.4 | 0.70 / 0.60 / 1.0 | |
+| hard: macro-F1 at K = 3, mean / median | **0.768 / 0.825** | 0.704 (0.590 to 0.814) / 0.679 | per-day accuracy 0.739, macro-F1 0.694 |
+| hard: transitions P / R / false per 100 d, K = 3 | 0.49 / 0.80 / 3.1 | 0.55 / 0.80 / 2.8 | |
+| hard: delay median, never shown (selected K / K = 3) | 0.0 d, 0.31 / 0.0 d, 0.07 of 54 | 0.0 d, 0.31 / 0.0 d, 0.07 of 54 | 0.0 d, 0.30 / 0.0 d, 0.07 |
+
+**Readings.**
+- At the selected K, H2's phase layer has fewer false transitions on hard (1.0 against 2.4 per 100 days; precision 0.70 against 0.55), at a lower recall (0.60 against 0.68). Macro-F1 is unchanged within noise (0.533 against 0.524).
+- At the planted K = 3, H2 is **worse** than C1 (0.704 against 0.768 mean).
+- BIC still chooses K = 2 for every hard user, under H2 as under every model before it.
+- The bar of 0.788 is not reached, and I do not claim it.
+
+**Information on the pack.**
+- (a) Planted-label means with the pooled within-regime covariance (z units): easy smallest KL 40.8 nats per day (delay 0.07 d); **hard 0.95 nats per day, delay 3.15 d (worst user 6.15 d)**. INFERENCE: the hard tier's closest regime pair needs about 3 days of evidence for a 20:1 likelihood ratio, about half the 7-day minimum phase. The hard regimes are close in the data, not only in the models.
+- (b) SPLIT (rows 1..120 fitted, 121..150 held out), at K = 3, H2 minus C1: -1.40 (95% -3.16 to -0.04), n 20. H2 minus B1: -0.58 (-2.65 to +1.13). The hard tier by itself is level: C1 -3.00, H2 -3.02.
 
 ## 4. Information measures (RUN)
 
