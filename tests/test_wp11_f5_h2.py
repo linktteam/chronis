@@ -100,3 +100,46 @@ def test_duration_prior_pulls_toward_the_person_dwell_on_little_evidence():
     far = H.h2_class(60.0)(n_regimes=2, n_features=4, seed=0).fit(X, n_iter=30)
     mean = lambda m: np.exp(m.dur_mu + m.dur_sigma ** 2 / 2)  # noqa: E731
     assert np.mean(mean(far)) > np.mean(mean(near))
+
+
+def test_first_and_last_phases_are_censored_and_may_be_short():
+    X, lab = _segments(6, T=120, runs=[(2, 3), (0, 40), (1, 40), (2, 33), (0, 4)])
+    m = _fit(X)
+    ph = m.phase_states(X)
+    r = _runs(ph)
+    assert r[0] == 3 and r[-1] == 4                                          # a 3-day first phase and a 4-day last phase are allowed (left- and right-censored)
+    assert min(r[1:-1]) >= H.D_MIN
+    entry0 = m._forward(X)[4][0]
+    with np.errstate(divide="ignore"):
+        expect = np.log(m.pi)[:, None] + H.residual_logpmf(m._duration_logpmf())
+    assert np.allclose(entry0[np.isfinite(expect)], expect[np.isfinite(expect)]) and np.all(np.isfinite(entry0[:, :3]))
+
+
+def test_duration_m_step_ignores_the_censored_first_segment():
+    X, _ = _segments(7)
+    m = _fit(X)
+    post, ep, xi = m._forward_backward(X)
+    ep0 = np.zeros_like(ep)
+    ep0[0] = 1.0                                                              # entries only at t = 0
+    before_mu, before_sig = m.dur_mu.copy(), m.dur_sigma.copy()
+    m._m_step(X, post, ep0, xi)
+    assert np.array_equal(m.dur_mu, before_mu) and np.array_equal(m.dur_sigma, before_sig)
+
+
+def test_m_step_covariance_is_the_declared_shrinkage_and_dirichlet_map():
+    X, _ = _segments(8)
+    m = _fit(X, alpha=H.ALPHA_SPARSE)
+    post, ep, _ = m._forward_backward(X)
+    c = np.array([[0.0, 3.0, 0.2], [1.0, 0.0, 1.0], [0.4, 0.0, 0.0]])
+    m._m_step(X, post, ep, c)
+    a = np.maximum(c + H.ALPHA_SPARSE - 1.0, H.A_FLOOR)
+    np.fill_diagonal(a, 0.0)
+    assert np.allclose(m.A, a / a.sum(axis=1, keepdims=True))
+    assert m.nu == X.shape[1] + 2.0
+    S = sum(((X - m.mu[k]) * post[:, k][:, None]).T @ (X - m.mu[k]) for k in range(3))
+    assert np.allclose(m.cov[0], H._floor((S + m.nu * m.target) / (post.sum() + m.nu))) and np.allclose(m.cov[1], m.cov[0])
+
+
+def test_prior_mean_of_the_log_dwell():
+    m = H.h2_class(14.0)(n_regimes=2, n_features=3, seed=0)
+    assert m._prior_mean(0.5) == pytest.approx(np.log(14.0) - 0.125)

@@ -105,7 +105,7 @@ def make_data(cell: str, user: int, stratum: str) -> dict:
     z = np.where(np.isnan(z), 0.0, z)
     z[day_missing] = np.nan
     true_means = np.asarray(st.truth["user"]["means"], float) if "means" in st.truth.get("user", {}) else None
-    return dict(X=z, day_missing=day_missing, labels=np.asarray(st.labels, int), stretches=stretches, sep=float(st.truth["user"]["sep"]),
+    return dict(X=z, day_missing=day_missing, labels=np.asarray(st.labels, int), stretches=stretches, sep=float(st.truth["user"]["sep"]), ar=float(spec.ar), hetero=cell == "iii",
                 means_t=np.asarray(st.truth["means_t"], float), within_sd=np.asarray(st.truth["within_sd"], float), scale=(mean, std), true_means=true_means)
 
 

@@ -35,6 +35,11 @@ def test_planted_phases_respect_the_clip_except_the_censored_ends(cell):
         assert all(r[i][2] != r[i + 1][2] for i in range(len(r) - 1))
 
 
+def test_first_phase_is_left_censored():
+    firsts = [E.runs(S.planted_labels(c, u)[0])[0] for c in ("i", "ii3") for u in range(12001, 12019)]
+    assert any(e - a < 7 for a, e, _ in firsts)
+
+
 def test_cell_i_is_an_ordered_cycle_with_unequal_dwells():
     lens = {0: [], 1: [], 2: []}
     for user in range(12001, 12019):
@@ -64,6 +69,12 @@ def test_cell_iv_inserts_short_stretches_inside_long_phases():
             n += 1
             assert 3 <= L <= 6 and r != host and np.all(lab[s:s + L] == r) and lab[s - 1] == host and lab[s + L] == host
             assert (s // 30) == ((s + L - 1) // 30)                          # inside one 30-day block
+        base = lab.copy()
+        for s, L, r, host in st:
+            base[s:s + L] = host
+        for s, L, r, host in st:
+            a, e, _ = next(x for x in E.runs(base) if x[0] <= s < x[1])
+            assert e - a >= 20 and a + 3 <= s and s + L <= e - 3              # the host phase is at least 20 days, the stretch 3 days from its ends
         assert len({s // 30 for s, *_ in st}) == len(st)                     # at most one per block
     assert n >= 15 and base_cell.shape == (150,)
 
@@ -73,9 +84,11 @@ def test_make_data_uses_the_labels_and_hetero_spec():
     lab, _ = S.planted_labels("iii", 12003)
     assert np.array_equal(d["labels"], lab) and d["X"].shape == (150, 7)
     assert np.all(np.isnan(d["X"][d["day_missing"]])) and not np.isnan(d["X"][~d["day_missing"]]).any()
-    assert 0.5 <= d["sep"] <= 0.8
+    assert 0.5 <= d["sep"] <= 0.8 and d["ar"] == 0.0 and d["hetero"]
     x = d["X"][:120][~d["day_missing"][:120]]
-    assert np.allclose(np.nanmean(x, axis=0), 0, atol=0.1)                  # scaler from the training days
+    assert np.allclose(x.mean(axis=0), 0, atol=1e-9)                        # scaler from the training days exactly (filled cells are 0)
+    d2 = S.make_data("ii3", 12003, "hard")
+    assert d2["ar"] == 0.4 and not d2["hetero"]
 
 
 # ---------------------------------------------------------------- scoring
@@ -186,6 +199,9 @@ def test_delays_per_planted_change():
     assert HP.delays(m, reg, pres) == [2, None]
     pres[5] = False                                                          # the change is seen at the next present row
     assert HP.delays(np.array([0] * 6 + [1] * 4 + [2] * 5), reg, pres) == [0, 0]
+    pres = np.ones(15, bool)
+    pres[6] = False                                                          # delays are in days, not present rows
+    assert HP.delays(np.array([0] * 7 + [1] * 3 + [2] * 5), reg, pres) == [2, 0]
 
 
 def test_planted_kl_with_pooled_covariance():
@@ -200,7 +216,7 @@ def test_planted_kl_with_pooled_covariance():
 
 def test_score_layers_reports_both_layers():
     reg = np.array([0] * 20 + [1] * 20 + [2] * 20)
-    fit = dict(phase=[0] * 20 + [1] * 20 + [2] * 20, daily=[0] * 22 + [1] * 18 + [2] * 20, states=[0] * 60)
+    fit = dict(phase=[2] * 20 + [0] * 20 + [1] * 20, daily=[2] * 22 + [0] * 18 + [1] * 20, states=[0] * 60)       # fitted labels are not the regime numbers
     s = HP.score_layers(fit, reg, np.ones(60, bool))
     assert s["f1"] == 1.0 and np.isclose(s["daily_acc"], 58 / 60) and s["delay_phase"] == [0, 0] and s["delay_daily"] == [2, 0]
     s2 = HP.score_layers(dict(states=fit["phase"]), reg, np.ones(60, bool))
