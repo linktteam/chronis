@@ -1,0 +1,45 @@
+CONTROL (unmutated, 25 named tests, same run): PASSED: all named tests pass unmutated
+H01 minimum 5 days: CAUGHT
+H02 epsilon instead of -inf below the minimum: CAUGHT
+H03 law not renormalised on 7..90: CAUGHT
+H04 first segment with the interior law (forward): CAUGHT
+H05 first phase with the interior law (Viterbi): CAUGHT
+H06 last phase not right-censored (Viterbi): CAUGHT
+H07 first-segment entries in the duration M-step: CAUGHT
+H08 duration prior dropped from the M-step: SURVIVED
+H09 Dirichlet not applied: CAUGHT
+H10 penalty not monitored: SURVIVED
+H11 stored log-likelihood keeps the penalty: CAUGHT
+H12 daily layer smoothed (not causal): SURVIVED
+H13 covariance counted per state: CAUGHT
+H14 interior phases without the minimum (Viterbi): CAUGHT
+H15 Dmax not forced to 90: CAUGHT
+H16 prior mean without the sigma correction: CAUGHT
+H17 no covariance shrinkage: CAUGHT
+H18 identity without the s: CAUGHT
+S01 cycle not ordered: CAUGHT
+S02 first phase not censored: CAUGHT
+S03 cell ii as a cycle: CAUGHT
+S04 host phases of any length: CAUGHT
+S05 stretch at the host's edge: CAUGHT
+S06 HETERO spec not used for iii: CAUGHT
+S07 scaler from all days: CAUGHT
+S08 N and B1 on every cell: CAUGHT
+E01 held-out K minimised: CAUGHT
+E02 ICL reads the BIC: CAUGHT
+E03 eligibility tolerance 2: CAUGHT
+E04 ties to the more complex rule: CAUGHT
+E05 no minimum gain: CAUGHT
+E06 hard K condition dropped: CAUGHT
+E07 false phase needs the whole stretch: CAUGHT
+E08 stretches after the fitted rows counted: CAUGHT
+E09 macro-F1 ignores the mask: CAUGHT
+E10 mapping many-to-one: SURVIVED
+E11 easy F1 tolerance 0.05: CAUGHT
+E12 false-phase maximum 0.40: CAUGHT
+E13 daily detection minimum 0.25: CAUGHT
+P01 delay looks for the old regime: CAUGHT
+P02 delay in rows not days: CAUGHT
+P03 KL takes the largest pair: CAUGHT
+P04 daily layer not mapped: CAUGHT
+39/43 caught

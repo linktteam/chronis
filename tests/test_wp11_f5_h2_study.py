@@ -100,6 +100,8 @@ def test_map_strict_is_one_to_one_and_macro_f1_covers_all_planted_regimes():
     f = E.macro_f1(m, reg, [0, 1, 2, 3])
     assert np.isclose(f, (1 + 2 / 3 + 0 + 1) / 4)
     assert E.macro_f1(reg, reg, [0, 1, 2, 3]) == 1.0
+    m2, mp2 = E.map_strict([5] * 5 + [6] * 5 + [7] * 30, [0] * 10 + [1] * 30, [0, 1])
+    assert mp2 == {5: 0, 7: 1} and np.all(m2[5:10] == -1)                  # one-to-one: the second label of regime 0 maps to no regime
     mask = np.ones(40, bool)
     mask[:10] = False
     assert np.isclose(E.macro_f1(m, reg, [0, 1, 2, 3], mask), (2 / 3 + 0 + 1) / 3)

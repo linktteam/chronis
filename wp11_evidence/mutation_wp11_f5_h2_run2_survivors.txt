@@ -1,0 +1,6 @@
+CONTROL (unmutated, 7 named tests, same run): PASSED: all named tests pass unmutated
+H08 duration prior dropped from the M-step: CAUGHT
+H10 penalty not monitored: CAUGHT
+H12 daily layer smoothed (not causal): CAUGHT
+E10 mapping many-to-one: CAUGHT
+4/4 caught

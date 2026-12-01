@@ -64,6 +64,10 @@ def test_stored_loglik_is_plain_and_n_params_counts_a_tied_covariance():
     X, _ = _segments(1)
     m = _fit(X)
     assert m.log_likelihood_ + m._penalty() == pytest.approx(m.log_likelihood_history_[-1])
+    from scipy.special import logsumexp
+    plain = float(logsumexp(m._forward(X)[3][-1]))
+    m._forward_backward(X)                                                    # the monitored value at the final parameters is the plain one plus the penalty
+    assert m.log_likelihood_ == pytest.approx(plain + m._penalty(), rel=1e-9)
     K, F = 3, 4
     assert m.n_params() == (K - 1) + K * (K - 2) + 2 * K * F + 2 * K - K * F + F * (F + 1) // 2      # the engine's count, K F variances replaced by one tied covariance
 
@@ -76,6 +80,13 @@ def test_the_daily_layer_is_causal():
     Y[100:] = Y[100:] + 5.0                                                   # changing the future does not change the past
     b = m.filtered_states(Y)
     assert np.array_equal(a[:100], b[:100])
+
+
+def test_the_daily_layer_on_day_t_uses_only_days_up_to_t():
+    X, _ = _segments(10, sep=0.9)
+    m = _fit(X)
+    full = m.filtered_states(X)
+    assert all(m.filtered_states(X[:t])[-1] == full[t - 1] for t in range(2, len(X) + 1))
 
 
 def test_a_short_stretch_is_in_the_daily_layer_but_not_a_phase():

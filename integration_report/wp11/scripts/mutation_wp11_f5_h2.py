@@ -29,6 +29,7 @@ MSTEP0 = T + "test_duration_m_step_ignores_the_censored_first_segment"
 MSTEP = T + "test_m_step_covariance_is_the_declared_shrinkage_and_dirichlet_map"
 PRIORM = T + "test_prior_mean_of_the_log_dwell"
 MPRIOR = T + "test_duration_m_step_includes_the_prior"
+PREFIX = T + "test_the_daily_layer_on_day_t_uses_only_days_up_to_t"
 CONST = TS + "test_cells_and_constants_are_the_declared_ones"
 FIRST = TS + "test_first_phase_is_left_censored"
 CYCLE = TS + "test_cell_i_is_an_ordered_cycle_with_unequal_dwells"
@@ -56,7 +57,7 @@ MUT = [
     ("H09 Dirichlet not applied", H, "                c = np.maximum(c + self.dirichlet_alpha - 1.0, A_FLOOR)", "                c = np.maximum(c, A_FLOOR)", [MSTEP]),
     ("H10 penalty not monitored", H, "            self.log_likelihood_ = ll + self._penalty()", "            self.log_likelihood_ = ll", [LL]),
     ("H11 stored log-likelihood keeps the penalty", H, "                self.log_likelihood_ = float(self.log_likelihood_) - self._penalty()", "                pass", [LL]),
-    ("H12 daily layer smoothed (not causal)", H, "                alpha = self._forward(X)[3]\n                return np.argmax(logsumexp(alpha, axis=2), axis=1)", "                return np.argmax(self._forward_backward(X)[0], axis=1)", [CAUSAL]),
+    ("H12 daily layer smoothed (not causal)", H, "                alpha = self._forward(X)[3]\n                return np.argmax(logsumexp(alpha, axis=2), axis=1)", "                return np.argmax(self._forward_backward(X)[0], axis=1)", [CAUSAL, PREFIX]),
     ("H13 covariance counted per state", H, "        return super().n_params() - K * F + F * (F + 1) // 2", "        return super().n_params() - K * F + K * F * (F + 1) // 2", [LL]),
     ("H14 interior phases without the minimum (Viterbi)", H, "                                cand_int = base + dlp[k, dd - 1] + seg", "                                cand_int = base + lsurv[k, dd - 1] + seg", [FIT, SHORT]),
     ("H15 Dmax not forced to 90", H, "max_duration=DMAX_H2, seed=seed, **kw)", "max_duration=max_duration, seed=seed, **kw)", [FIT]),
