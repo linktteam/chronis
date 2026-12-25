@@ -183,3 +183,17 @@ Branch `ledger/wp11` from `cdb5dff838c1fc3734a204226c8318a7e526c03e` (the review
 **What is built:** `fit_hssm(model_type="baseline+dw1+b1+tf")`: DW1, the B1 fixed dwell, and one tied full covariance for all states, shrunk toward the diagonal of the covariance of the fitted rows with nu = F + 2 (the study's `f5_hq.full_cov_class(dwell, "TF")`; no new constant, no tuning). Without a persistence time scale it falls back to DW1, as the study did, and says so. The default `model_type="baseline"` does not change.
 
 **Acceptance (all must hold), on synthetic data only:** (1) product equals study: same means, covariance, log-likelihood and BIC from the same seeds; (2) the reported log-likelihood and BIC are plain (the penalty never leaks into them) and EM monitors the penalised objective; (3) the 12 + 12 baseline batteries against code head `aebcf71`: every fitted output identical; (4) the full test suite passes with only the already approved skip and xfails; (5) every mutant of a mutation set on the new code is caught by a named test's own assertion, or judged equivalent with the reason written down, with the unmutated control passing. No accuracy claim is made by this step.
+
+## Part 3h (2026-12-25, declared before any `change_check` code): step 3b, "something changed around this date"
+
+**Seen before this declaration (disclosure):** the data pack's README, its protocols and scripts, and the reviewer's published hit rates, which were reproduced exactly with the pack's scripts. No method of mine has been run on any real person.
+
+**What is built:** `backbone/hssm/change_check.py`, a separate opt-in module. Input: calendar days x features, NaN for missing. Output: whether something changed, the dates, a p-value. The threshold is calibrated per person on resampled no-change copies of that person's own record.
+
+**Stage 1, made-up people (development seeds 100..; confirmation seeds 500.., run once after the design is frozen).** 150 days, about 7% missing days, carry-over in the noise, 3 and 8 features, 200 people per kind.
+- No-change kinds: A plain days; B strong carry-over (AR 0.7); C weekends plus a season; D slow drift (2 sd over the window); E three 3-day illnesses (3 sd). **Pass: claimed "changed" for at most 10% of each kind.**
+- Change kinds (carry-over AR 0.3, every feature moved by 1 sd in a random direction): F one lasting step; G a 3-week break. **Pass: at least 60% of each found (every true date within 7 days).**
+
+**Stage 2, real open people (run once with the frozen design).** The pack's own windows and eligibility for NetHealth (53 confirmation students, both ends of the break), BarKA-MS (43) and Norway 2020 (57). Targets, per study: found within 7 days at least 50%; "changed" on at most 10% of no-change copies (5 per person, the reviewer's `copy_person`). Fewer dates, same hits: dates claimed per person and luck are reported next to every hit rate, against the reviewer's rule (students 40%, patients 53% with 1.5 dates, Norway 42% with 3.4 dates). Norway 2019 on the same date and the McNemar p are reported. Any change made after seeing these results is labelled tuning on seen data.
+
+No person-level value is written to the repository.
