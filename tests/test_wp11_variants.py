@@ -32,7 +32,7 @@ def _fit(X, **kw):
 
 
 def test_known_model_types_and_refusal_of_an_unknown_name():
-    assert V.KNOWN_MODEL_TYPES == ("baseline", "baseline+dw1", "baseline+dw1+b1", "dual_timescale", "dual", "full_hssm")
+    assert V.KNOWN_MODEL_TYPES == ("baseline", "baseline+dw1", "baseline+dw1+b1", "baseline+dw1+b1+tf", "dual_timescale", "dual", "full_hssm")
     for name in V.KNOWN_MODEL_TYPES:
         assert V.require_known_model_type(name) == name
     for bad in ("baseline+foo", "", "Baseline", None, "baseline+b1"):
