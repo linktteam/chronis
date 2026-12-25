@@ -1,0 +1,24 @@
+CONTROL (unmutated, 8 named tests, same run): PASSED: all named tests pass unmutated
+T01 nu changed: CAUGHT
+T02 eigenvalue floor changed: CAUGHT
+T03 shrink target is the full covariance: CAUGHT
+T04 no shrinkage: CAUGHT
+T05 covariance not tied: CAUGHT
+T06 covariance stays diagonal: CAUGHT
+T07 var not the diagonal of cov: SURVIVED
+T08 restore keeps the newest covariance: CAUGHT
+T09 penalty not monitored by EM: CAUGHT
+T10 penalty leaks into later passes: CAUGHT
+T11 the EM flag is never cleared: CAUGHT
+T12 the fitted likelihood stays penalised: CAUGHT
+T13 penalty sign: CAUGHT
+T14 parameters counted as diagonal: CAUGHT
+T15 covariance per state counted: CAUGHT
+T16 emission ignores correlations: CAUGHT
+T17 covariances reported as diagonal: CAUGHT
+T18 identity string: CAUGHT
+T19 fit_hssm builds the B1 class: CAUGHT
+T20 B1 alone gets the full covariance: CAUGHT
+T21 tf_applied not recorded: CAUGHT
+T22 tf_applied recorded for every variant: CAUGHT
+21/22 caught

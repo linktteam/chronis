@@ -91,7 +91,7 @@ def test_fit_hssm_runs_c1_with_identity_metadata_and_plain_bic():
     X, reg = _data(2)
     r = _fit(X, candidate_ks=(2, 3), model_type="baseline+dw1+b1+tf")
     m = r.convergence_metadata["engine_variant"]
-    assert r.model_identity == "baseline+dw1+b1+tf" and m["name"] == r.model_identity and m["b1_applied"] is True and m["tf_applied"] is True
+    assert r.model_identity == "baseline+dw1+b1+tf" and m["name"] == r.model_identity and m["b1_applied"] is True and m.get("tf_applied") is True
     assert r.model.model_identity == "baseline+dw1+b1+tf" and set(m["b1_mean_dwell_by_k"]) == {2, 3}
     Y = V.dw1_transform(X)[0]
     plain = float(np.sum(baseline_predictive_increments(r.model, Y)))
@@ -108,7 +108,7 @@ def test_c1_without_a_time_scale_falls_back_to_dw1_and_says_so(monkeypatch):
     d = _fit(X, candidate_ks=(2,), model_type="baseline+dw1")
     assert np.array_equal(r.p_t_estimate, d.p_t_estimate) and r.BIC == d.BIC
     m = r.convergence_metadata["engine_variant"]
-    assert r.model_identity == "baseline+dw1+b1+tf" and m["tf_applied"] is False and m["b1_applied"] is False
+    assert r.model_identity == "baseline+dw1+b1+tf" and m.get("tf_applied") is False and m["b1_applied"] is False
     assert "tf_applied" not in d.convergence_metadata["engine_variant"]
 
 
