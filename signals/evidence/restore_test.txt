@@ -1,0 +1,64 @@
+RESTORE TEST, job 1
+commit 2270348e6351f9cf6536d52945a39a9cccfb7169
+python 3.12.3 numpy 2.2.6 scipy 1.15.3 pandas 2.3.3
+--- tests
+......................................................................   [100%]
+70 passed in 2.97s
+--- planted bugs
+control: the unchanged code passes all 22 named tests
+caught     weekday range                      test_bad_input_gives_no_number               AssertionError
+caught     weekday bool accepted              test_bad_input_gives_no_number               AssertionError
+caught     text table accepted                test_bad_input_gives_no_number               AssertionError
+caught     mask need not be bool              test_bad_input_gives_no_number               AssertionError
+caught     length not checked                 test_bad_input_gives_no_number               AssertionError
+caught     no features accepted               test_bad_input_gives_no_number               AssertionError
+caught     today range                        test_bad_today                               AssertionError
+caught     infinity accepted                  test_bad_input_gives_no_number               AssertionError
+caught     nan on present day accepted        test_bad_input_gives_no_number               AssertionError
+caught     huge accepted                      test_bad_input_gives_no_number               AssertionError
+caught     nan on absent day refused          test_nan_on_absent_day_is_ignored            AssertionError
+caught     looks ahead                        test_never_looks_ahead                       AssertionError
+caught     14-day minimum                     test_too_few_days                            AssertionError
+caught     10-present minimum                 test_too_few_days                            AssertionError
+caught     constant feature answered          test_constant_feature_gives_no_number        AssertionError
+caught     own average drops weekday          test_masked_form_matches_reference           AssertionError
+caught     weekday shrink                     test_masked_form_matches_reference           AssertionError
+caught     weekday not centred                test_masked_form_matches_reference           AssertionError
+caught     forgetting                         test_members_match_reference                 AssertionError
+caught     carry cap                          test_carry_over_is_capped                    AssertionError
+caught     lag over gaps                      test_members_match_reference                 AssertionError
+caught     gap ignored                        test_members_match_reference                 AssertionError
+caught     last-7 width                       test_members_match_reference                 AssertionError
+caught     last-7 need                        test_members_match_reference                 AssertionError
+caught     last-14 width                      test_masked_form_matches_reference           AssertionError
+caught     last-28 need                       test_masked_form_matches_reference           AssertionError
+caught     slow choice                        test_members_match_reference                 AssertionError
+caught     team not an average                test_value_is_plain_average                  AssertionError
+caught     weekday of day 0 ignored           test_masked_form_matches_reference           AssertionError
+caught     unfinished windows used            test_scales_use_only_finished_windows        AssertionError
+caught     past error on one day              test_past_errors_need_three_days             AssertionError
+caught     prior ignores c                    test_scales_use_only_finished_windows        AssertionError
+caught     prior weight dropped               test_scales_use_only_finished_windows        AssertionError
+caught     range not the constants            test_range_is_built_from_the_constants       AssertionError
+caught     a constant moved                   test_frozen_constants                        AssertionError
+caught     switch on                          test_shipped_switch_is_off                   AssertionError
+caught     switch not obeyed                  test_shipped_switch_is_off                   AssertionError
+caught     factor ignored (more)              test_speaks_only_outside_the_stricter_range  AssertionError
+caught     factor ignored (less)              test_speaks_only_outside_the_stricter_range  AssertionError
+caught     recent days ignored                test_silent_with_few_recent_days             AssertionError
+caught     words swapped                      test_direction                               AssertionError
+caught     usual is last week                 test_typed_result                            AssertionError
+caught     harness uses unfinished windows    test_harness_scales_equal_module_scales      AssertionError
+NOT CAUGHT cases from day 1 (equivalent)      test_harness_marks_on_made_up_series         passed
+caught     right means forecast side          test_harness_marks_on_made_up_series         AssertionError
+caught     judgeable without speakers         test_harness_marks_on_made_up_series         AssertionError
+caught     harness speaks inside range        test_harness_speaks_like_the_module          AssertionError
+46 of 47 caught; 1 equivalent by construction: ['cases from day 1 (equivalent)']
+--- part A
+nh_dev       people  56 | as reference 0.3111 (want 0.311) OK | product form 0.3120 | members 0.3896 0.4269 0.3619 0.3595
+nh_conf      people  42 | as reference 0.3047 (want 0.305) OK | product form 0.3060 | members 0.3796 0.4258 0.3532 0.3448
+norway_all   people  61 | as reference 0.2096 (want 0.210) OK | product form 0.2098 | members 0.2827 0.2882 0.2593 0.2318
+lifesnaps    people  71 | as reference 0.3420 (want 0.342) OK | product form 0.3419 | members 0.5442 0.4018 0.4082 0.3496
+california   people  20 | as reference 0.2873 (want 0.287) OK | product form 0.2875 | members 0.4043 0.3629 0.3633 0.3170
+--- tree after: 0 changed files
+RESTORE TEST PASSED
