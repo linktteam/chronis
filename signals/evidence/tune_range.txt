@@ -1,0 +1,27 @@
+{'c': 0.4, 'n0': 7, 'z': 1.3343, 'cover': {'nh_dev': 0.7785, 'norway_tune': 0.8215}, 'width': 0.6281}
+{'c': 0.4, 'n0': 14, 'z': 1.3441, 'cover': {'nh_dev': 0.7774, 'norway_tune': 0.8226}, 'width': 0.6269}
+{'c': 0.4, 'n0': 28, 'z': 1.3603, 'cover': {'nh_dev': 0.7753, 'norway_tune': 0.8247}, 'width': 0.6252}
+{'c': 0.4, 'n0': 56, 'z': 1.3848, 'cover': {'nh_dev': 0.7725, 'norway_tune': 0.8275}, 'width': 0.6228}
+{'c': 0.4, 'n0': 112, 'z': 1.4189, 'cover': {'nh_dev': 0.7688, 'norway_tune': 0.8312}, 'width': 0.62}
+{'c': 0.5, 'n0': 7, 'z': 1.3063, 'cover': {'nh_dev': 0.7808, 'norway_tune': 0.8192}, 'width': 0.625}
+{'c': 0.5, 'n0': 14, 'z': 1.3031, 'cover': {'nh_dev': 0.7805, 'norway_tune': 0.8195}, 'width': 0.6233}
+{'c': 0.5, 'n0': 28, 'z': 1.2995, 'cover': {'nh_dev': 0.7794, 'norway_tune': 0.8206}, 'width': 0.6209}
+{'c': 0.5, 'n0': 56, 'z': 1.2972, 'cover': {'nh_dev': 0.7774, 'norway_tune': 0.8226}, 'width': 0.6187}
+{'c': 0.5, 'n0': 112, 'z': 1.2945, 'cover': {'nh_dev': 0.7744, 'norway_tune': 0.8256}, 'width': 0.6161}
+{'c': 0.6, 'n0': 7, 'z': 1.2808, 'cover': {'nh_dev': 0.7831, 'norway_tune': 0.8169}, 'width': 0.6241}
+{'c': 0.6, 'n0': 14, 'z': 1.2642, 'cover': {'nh_dev': 0.7832, 'norway_tune': 0.8168}, 'width': 0.6217}
+{'c': 0.6, 'n0': 28, 'z': 1.2421, 'cover': {'nh_dev': 0.783, 'norway_tune': 0.817}, 'width': 0.6189}
+{'c': 0.6, 'n0': 56, 'z': 1.2159, 'cover': {'nh_dev': 0.7819, 'norway_tune': 0.8181}, 'width': 0.6168}
+{'c': 0.6, 'n0': 112, 'z': 1.1854, 'cover': {'nh_dev': 0.7791, 'norway_tune': 0.8209}, 'width': 0.6147}
+{'c': 0.7, 'n0': 7, 'z': 1.2555, 'cover': {'nh_dev': 0.7851, 'norway_tune': 0.8149}, 'width': 0.6239}
+{'c': 0.7, 'n0': 14, 'z': 1.2264, 'cover': {'nh_dev': 0.7858, 'norway_tune': 0.8142}, 'width': 0.6213}
+{'c': 0.7, 'n0': 28, 'z': 1.1891, 'cover': {'nh_dev': 0.7863, 'norway_tune': 0.8137}, 'width': 0.6193}
+{'c': 0.7, 'n0': 56, 'z': 1.1423, 'cover': {'nh_dev': 0.7858, 'norway_tune': 0.8142}, 'width': 0.6171}
+{'c': 0.7, 'n0': 112, 'z': 1.0907, 'cover': {'nh_dev': 0.783, 'norway_tune': 0.817}, 'width': 0.6155}
+{'c': 0.8, 'n0': 7, 'z': 1.2303, 'cover': {'nh_dev': 0.7868, 'norway_tune': 0.8132}, 'width': 0.6242}
+{'c': 0.8, 'n0': 14, 'z': 1.1907, 'cover': {'nh_dev': 0.7884, 'norway_tune': 0.8116}, 'width': 0.6223}
+{'c': 0.8, 'n0': 28, 'z': 1.1384, 'cover': {'nh_dev': 0.7893, 'norway_tune': 0.8108}, 'width': 0.6205}
+{'c': 0.8, 'n0': 56, 'z': 1.0748, 'cover': {'nh_dev': 0.7888, 'norway_tune': 0.8112}, 'width': 0.6183}
+{'c': 0.8, 'n0': 112, 'z': 1.0064, 'cover': {'nh_dev': 0.7862, 'norway_tune': 0.8138}, 'width': 0.6162}
+pairs inside 78-82% on both: 16
+CHOSEN {"c": 0.7, "n0": 112, "z": 1.0907, "cover": {"nh_dev": 0.783, "norway_tune": 0.817}, "width": 0.6155}

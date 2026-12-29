@@ -1,0 +1,5 @@
+nh_dev       people  56 | as reference 0.3111 (want 0.311) OK | product form 0.3120 | members 0.3896 0.4269 0.3619 0.3595
+nh_conf      people  42 | as reference 0.3047 (want 0.305) OK | product form 0.3060 | members 0.3796 0.4258 0.3532 0.3448
+norway_all   people  61 | as reference 0.2096 (want 0.210) OK | product form 0.2098 | members 0.2827 0.2882 0.2593 0.2318
+lifesnaps    people  71 | as reference 0.3420 (want 0.342) OK | product form 0.3419 | members 0.5442 0.4018 0.4082 0.3496
+california   people  20 | as reference 0.2873 (want 0.287) OK | product form 0.2875 | members 0.4043 0.3629 0.3633 0.3170

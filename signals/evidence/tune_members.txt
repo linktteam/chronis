@@ -1,0 +1,6 @@
+d1 nh_dev {'people': 56, 'base': 0.3037, 'new': 0.3029, 'fall': 0.0028} interval [0.00059, 0.00107]
+d1 norway_tune {'people': 35, 'base': 0.2099, 'new': 0.2082, 'fall': 0.0083} interval [0.00103, 0.00261]
+d1 does not pass
+d2 nh_dev {'people': 56, 'base': 0.3037, 'new': 0.3024, 'fall': 0.0043} interval [0.00104, 0.00155]
+d2 norway_tune {'people': 35, 'base': 0.2099, 'new': 0.2078, 'fall': 0.01} interval [0.00133, 0.00303]
+d2 does not pass
