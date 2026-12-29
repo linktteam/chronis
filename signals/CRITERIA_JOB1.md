@@ -51,3 +51,11 @@ B, C and D are confirmed in ONE run after everything is frozen and committed. B 
 - Same input, same output. The module is plain Python (with math.fsum), no BLAS, so no processor kernel enters it; checked under two OpenBLAS kernels.
 - Every rule of the module has a planted bug; it counts as caught only if the named test fails by its own assertion, after the unchanged code passed in the same run.
 - No data and no value of a single person in the repository.
+
+## Amendment 1 (29 December 2026, after Part B and C tuning; no confirmation number of B, C or D exists)
+- Range: C = 0.7, N0 = 112, Z = 1.0907 by the rule of section 4. Cutoffs where the series has not varied yet are left out, as the module gives no number there.
+- Speaking: m = 1 is right in 85.7% (NetHealth dev) and 92.8% (Norway tuning), so it is below 87% in one study. m = 1.25 gives 86.5% / 95.4%, m = 1.5 gives 82.9% / 96.9%. No factor reaches 87% in both, so section 5 gives m = 1.5. It is applied as written, although the fallback was a poor choice. Marks unchanged.
+- The confirmation run also REPORTS m = 1 and m = 1.25 (no mark).
+
+## Amendment 2 (29 December 2026, before any Part D number)
+Part D is trained and judged on cutoffs from day 14, the days on which the product answers.
