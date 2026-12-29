@@ -59,3 +59,6 @@ B, C and D are confirmed in ONE run after everything is frozen and committed. B 
 
 ## Amendment 2 (29 December 2026, before any Part D number)
 Part D is trained and judged on cutoffs from day 14, the days on which the product answers.
+
+## Amendment 3 (29 December 2026, after the one confirmation)
+Mark B missed (BarKA-MS 74.4%; the other four studies inside). Mark C missed (NetHealth conf 84.3%). As declared, the sentence stays off: constants.SENTENCE_ON = False, so direction is always None. No level and no constant was changed.

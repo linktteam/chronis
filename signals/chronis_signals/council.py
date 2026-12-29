@@ -38,7 +38,7 @@ def _one(x, p, weekday0, today):
     cut, value = rows[-1]
     half = K.Z * scales(x, p, rows, K.C, K.N0)[-1]
     direction = None
-    if cut.recent >= K.MIN_RECENT:
+    if K.SENTENCE_ON and cut.recent >= K.MIN_RECENT:
         if value - K.SPEAK_M * half > cut.usual:
             direction = "more"
         elif value + K.SPEAK_M * half < cut.usual:

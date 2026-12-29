@@ -4,6 +4,12 @@ from chronis_signals import constants as K, forecast
 from made_up import person
 
 
+@pytest.fixture(autouse=True)
+def sentence_on(monkeypatch):
+    """the rule is tested with the switch on; the shipped switch is off (test_shipped_switch_is_off)"""
+    monkeypatch.setattr(K, "SENTENCE_ON", True)
+
+
 def step(level, seed=1, T=60, last=7):
     """flat noisy days, then `last` days shifted by `level`"""
     g = np.random.default_rng([seed, 5])

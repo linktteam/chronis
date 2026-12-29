@@ -1,0 +1,49 @@
+control: the unchanged code passes all 22 named tests
+caught     weekday range                      test_bad_input_gives_no_number               AssertionError
+caught     weekday bool accepted              test_bad_input_gives_no_number               AssertionError
+caught     text table accepted                test_bad_input_gives_no_number               AssertionError
+caught     mask need not be bool              test_bad_input_gives_no_number               AssertionError
+caught     length not checked                 test_bad_input_gives_no_number               AssertionError
+caught     no features accepted               test_bad_input_gives_no_number               AssertionError
+caught     today range                        test_bad_today                               AssertionError
+caught     infinity accepted                  test_bad_input_gives_no_number               AssertionError
+caught     nan on present day accepted        test_bad_input_gives_no_number               AssertionError
+caught     huge accepted                      test_bad_input_gives_no_number               AssertionError
+caught     nan on absent day refused          test_nan_on_absent_day_is_ignored            AssertionError
+caught     looks ahead                        test_never_looks_ahead                       AssertionError
+caught     14-day minimum                     test_too_few_days                            AssertionError
+caught     10-present minimum                 test_too_few_days                            AssertionError
+caught     constant feature answered          test_constant_feature_gives_no_number        AssertionError
+caught     own average drops weekday          test_masked_form_matches_reference           AssertionError
+caught     weekday shrink                     test_masked_form_matches_reference           AssertionError
+caught     weekday not centred                test_masked_form_matches_reference           AssertionError
+caught     forgetting                         test_members_match_reference                 AssertionError
+caught     carry cap                          test_carry_over_is_capped                    AssertionError
+caught     lag over gaps                      test_members_match_reference                 AssertionError
+caught     gap ignored                        test_members_match_reference                 AssertionError
+caught     last-7 width                       test_members_match_reference                 AssertionError
+caught     last-7 need                        test_members_match_reference                 AssertionError
+caught     last-14 width                      test_masked_form_matches_reference           AssertionError
+caught     last-28 need                       test_masked_form_matches_reference           AssertionError
+caught     slow choice                        test_members_match_reference                 AssertionError
+caught     team not an average                test_value_is_plain_average                  AssertionError
+caught     weekday of day 0 ignored           test_masked_form_matches_reference           AssertionError
+caught     unfinished windows used            test_scales_use_only_finished_windows        AssertionError
+caught     past error on one day              test_past_errors_need_three_days             AssertionError
+caught     prior ignores c                    test_scales_use_only_finished_windows        AssertionError
+caught     prior weight dropped               test_scales_use_only_finished_windows        AssertionError
+caught     range not the constants            test_range_is_built_from_the_constants       AssertionError
+caught     a constant moved                   test_frozen_constants                        AssertionError
+caught     switch on                          test_shipped_switch_is_off                   AssertionError
+caught     switch not obeyed                  test_shipped_switch_is_off                   AssertionError
+caught     factor ignored (more)              test_speaks_only_outside_the_stricter_range  AssertionError
+caught     factor ignored (less)              test_speaks_only_outside_the_stricter_range  AssertionError
+caught     recent days ignored                test_silent_with_few_recent_days             AssertionError
+caught     words swapped                      test_direction                               AssertionError
+caught     usual is last week                 test_typed_result                            AssertionError
+caught     harness uses unfinished windows    test_harness_scales_equal_module_scales      AssertionError
+NOT CAUGHT cases from day 1 (equivalent)      test_harness_marks_on_made_up_series         passed
+caught     right means forecast side          test_harness_marks_on_made_up_series         AssertionError
+caught     judgeable without speakers         test_harness_marks_on_made_up_series         AssertionError
+caught     harness speaks inside range        test_harness_speaks_like_the_module          AssertionError
+46 of 47 caught; 1 equivalent by construction: ['cases from day 1 (equivalent)']
