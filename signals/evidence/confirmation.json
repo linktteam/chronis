@@ -1,0 +1,337 @@
+{
+ "commit": "263dcef324f7901e3c8e261c07f952b158b1c393",
+ "calibration": {
+  "c": 0.7,
+  "n0": 112,
+  "z": 1.0907
+ },
+ "speak_m": 1.5,
+ "members_tried": [],
+ "studies": {
+  "nh_conf": {
+   "m=1.0": {
+    "people": 42,
+    "coverage": 0.7845280105866784,
+    "coverage_per_person": 0.7844604064627306,
+    "coverage_from_day30": 0.7793127629733521,
+    "width_sd": 1.2819223113360059,
+    "spoken": 1874,
+    "right": 1580,
+    "right_share": 0.8431163287086446,
+    "interval": [
+     0.8073,
+     0.8767
+    ],
+    "people_spoken_to": 42,
+    "per_month": 0.08962929819416192,
+    "judgeable": true,
+    "activity_right": 738,
+    "activity_spoken": 881
+   },
+   "m=1.25": {
+    "people": 42,
+    "coverage": 0.7845280105866784,
+    "coverage_per_person": 0.7844604064627306,
+    "coverage_from_day30": 0.7793127629733521,
+    "width_sd": 1.2819223113360059,
+    "spoken": 522,
+    "right": 442,
+    "right_share": 0.8467432950191571,
+    "interval": [
+     0.7791,
+     0.9036
+    ],
+    "people_spoken_to": 39,
+    "per_month": 0.02478781640157338,
+    "judgeable": true,
+    "activity_right": 181,
+    "activity_spoken": 208
+   },
+   "m=1.5": {
+    "people": 42,
+    "coverage": 0.7845280105866784,
+    "coverage_per_person": 0.7844604064627306,
+    "coverage_from_day30": 0.7793127629733521,
+    "width_sd": 1.2819223113360059,
+    "spoken": 172,
+    "right": 145,
+    "right_share": 0.8430232558139535,
+    "interval": [
+     0.7259,
+     0.9288
+    ],
+    "people_spoken_to": 23,
+    "per_month": 0.008125628168547049,
+    "judgeable": true,
+    "activity_right": 51,
+    "activity_spoken": 59
+   }
+  },
+  "norway_conf": {
+   "m=1.0": {
+    "people": 26,
+    "coverage": 0.8249076306997942,
+    "coverage_per_person": 0.8296134732020791,
+    "coverage_from_day30": 0.8260140113814134,
+    "width_sd": 1.203288715068867,
+    "spoken": 775,
+    "right": 695,
+    "right_share": 0.896774193548387,
+    "interval": [
+     0.8496,
+     0.9283
+    ],
+    "people_spoken_to": 18,
+    "per_month": 0.06732722901975109,
+    "judgeable": true,
+    "activity_right": 695,
+    "activity_spoken": 775
+   },
+   "m=1.25": {
+    "people": 26,
+    "coverage": 0.8249076306997942,
+    "coverage_per_person": 0.8296134732020791,
+    "coverage_from_day30": 0.8260140113814134,
+    "width_sd": 1.203288715068867,
+    "spoken": 309,
+    "right": 282,
+    "right_share": 0.912621359223301,
+    "interval": [
+     0.8495,
+     0.9499
+    ],
+    "people_spoken_to": 11,
+    "per_month": 0.0266668849837053,
+    "judgeable": true,
+    "activity_right": 282,
+    "activity_spoken": 309
+   },
+   "m=1.5": {
+    "people": 26,
+    "coverage": 0.8249076306997942,
+    "coverage_per_person": 0.8296134732020791,
+    "coverage_from_day30": 0.8260140113814134,
+    "width_sd": 1.203288715068867,
+    "spoken": 146,
+    "right": 134,
+    "right_share": 0.9178082191780822,
+    "interval": [
+     0.8476,
+     0.9756
+    ],
+    "people_spoken_to": 9,
+    "per_month": 0.012107990726230098,
+    "judgeable": true,
+    "activity_right": 134,
+    "activity_spoken": 146
+   }
+  },
+  "barka": {
+   "m=1.0": {
+    "people": 43,
+    "coverage": 0.7444660194174757,
+    "coverage_per_person": 0.7387818615179568,
+    "coverage_from_day30": 0.7894252873563219,
+    "width_sd": 1.4100102875286369,
+    "spoken": 102,
+    "right": 101,
+    "right_share": 0.9901960784313726,
+    "interval": [
+     0.9674,
+     1.0
+    ],
+    "people_spoken_to": 19,
+    "per_month": 0.05739407631497132,
+    "judgeable": true,
+    "activity_right": 35,
+    "activity_spoken": 35
+   },
+   "m=1.25": {
+    "people": 43,
+    "coverage": 0.7444660194174757,
+    "coverage_per_person": 0.7387818615179568,
+    "coverage_from_day30": 0.7894252873563219,
+    "width_sd": 1.4100102875286369,
+    "spoken": 15,
+    "right": 15,
+    "right_share": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ],
+    "people_spoken_to": 6,
+    "per_month": 0.00842564522291978,
+    "judgeable": false,
+    "activity_right": 2,
+    "activity_spoken": 2
+   },
+   "m=1.5": {
+    "people": 43,
+    "coverage": 0.7444660194174757,
+    "coverage_per_person": 0.7387818615179568,
+    "coverage_from_day30": 0.7894252873563219,
+    "width_sd": 1.4100102875286369,
+    "spoken": 1,
+    "right": 1,
+    "right_share": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ],
+    "people_spoken_to": 1,
+    "per_month": 0.0007491079118986096,
+    "judgeable": false,
+    "activity_right": 1,
+    "activity_spoken": 1
+   }
+  },
+  "lifesnaps": {
+   "m=1.0": {
+    "people": 71,
+    "coverage": 0.786804436439473,
+    "coverage_per_person": 0.7974749350790813,
+    "coverage_from_day30": 0.7918405737463994,
+    "width_sd": 1.4379329454031866,
+    "spoken": 950,
+    "right": 891,
+    "right_share": 0.9378947368421052,
+    "interval": [
+     0.909,
+     0.9638
+    ],
+    "people_spoken_to": 56,
+    "per_month": 0.17258814289469035,
+    "judgeable": true,
+    "activity_right": 372,
+    "activity_spoken": 389
+   },
+   "m=1.25": {
+    "people": 71,
+    "coverage": 0.786804436439473,
+    "coverage_per_person": 0.7974749350790813,
+    "coverage_from_day30": 0.7918405737463994,
+    "width_sd": 1.4379329454031866,
+    "spoken": 353,
+    "right": 345,
+    "right_share": 0.9773371104815864,
+    "interval": [
+     0.9532,
+     0.9942
+    ],
+    "people_spoken_to": 39,
+    "per_month": 0.05887325965407553,
+    "judgeable": true,
+    "activity_right": 141,
+    "activity_spoken": 145
+   },
+   "m=1.5": {
+    "people": 71,
+    "coverage": 0.786804436439473,
+    "coverage_per_person": 0.7974749350790813,
+    "coverage_from_day30": 0.7918405737463994,
+    "width_sd": 1.4379329454031866,
+    "spoken": 69,
+    "right": 69,
+    "right_share": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ],
+    "people_spoken_to": 19,
+    "per_month": 0.011420308950921682,
+    "judgeable": true,
+    "activity_right": 27,
+    "activity_spoken": 27
+   }
+  },
+  "california": {
+   "m=1.0": {
+    "people": 20,
+    "coverage": 0.8085245901639344,
+    "coverage_per_person": 0.8067714227513655,
+    "coverage_from_day30": 0.8071072762853585,
+    "width_sd": 1.3438072928230305,
+    "spoken": 712,
+    "right": 675,
+    "right_share": 0.9480337078651685,
+    "interval": [
+     0.9206,
+     0.9728
+    ],
+    "people_spoken_to": 19,
+    "per_month": 0.10351973901689684,
+    "judgeable": true,
+    "activity_right": 139,
+    "activity_spoken": 140
+   },
+   "m=1.25": {
+    "people": 20,
+    "coverage": 0.8085245901639344,
+    "coverage_per_person": 0.8067714227513655,
+    "coverage_from_day30": 0.8071072762853585,
+    "width_sd": 1.3438072928230305,
+    "spoken": 255,
+    "right": 237,
+    "right_share": 0.9294117647058824,
+    "interval": [
+     0.886,
+     0.9777
+    ],
+    "people_spoken_to": 16,
+    "per_month": 0.03798930742915087,
+    "judgeable": true,
+    "activity_right": 52,
+    "activity_spoken": 52
+   },
+   "m=1.5": {
+    "people": 20,
+    "coverage": 0.8085245901639344,
+    "coverage_per_person": 0.8067714227513655,
+    "coverage_from_day30": 0.8071072762853585,
+    "width_sd": 1.3438072928230305,
+    "spoken": 72,
+    "right": 63,
+    "right_share": 0.875,
+    "interval": [
+     0.75,
+     1.0
+    ],
+    "people_spoken_to": 12,
+    "per_month": 0.011288300855778262,
+    "judgeable": true,
+    "activity_right": 16,
+    "activity_spoken": 16
+   }
+  }
+ },
+ "mark_B": {
+  "inside": {
+   "nh_conf": true,
+   "norway_conf": true,
+   "barka": false,
+   "lifesnaps": true,
+   "california": true
+  },
+  "met": false
+ },
+ "mark_C": {
+  "judgeable": [
+   "nh_conf",
+   "norway_conf",
+   "lifesnaps",
+   "california"
+  ],
+  "at_85": {
+   "nh_conf": false,
+   "norway_conf": true,
+   "lifesnaps": true,
+   "california": true
+  },
+  "activity": [
+   229,
+   249
+  ],
+  "activity_share": 0.9196787148594378,
+  "met": false
+ }
+}
